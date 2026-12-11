@@ -1,0 +1,355 @@
+{
+  "info": {
+    "name": "Library API (Golang + Chi + GORM + JWT + Open Library)",
+    "description": "Complete REST API collection for Postman & Hoppscotch. Run Register or Login first to automatically save {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Member Satu\",\n  \"email\": \"member@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authors",
+      "item": [
+        {
+          "name": "List Authors",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/authors" }
+        },
+        {
+          "name": "Get Author By ID",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/authors/1" }
+        },
+        {
+          "name": "Create Author",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pramoedya Ananta Toer\",\n  \"bio\": \"Indonesian author of novels and short stories\",\n  \"nationality\": \"Indonesia\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/authors"
+          }
+        },
+        {
+          "name": "Update Author",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pramoedya Ananta Toer\",\n  \"bio\": \"Updated biography\",\n  \"nationality\": \"Indonesia\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/authors/1"
+          }
+        },
+        {
+          "name": "Delete Author",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/authors/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/categories" }
+        },
+        {
+          "name": "Get Category By ID",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/categories/1" }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fiksi Sejarah\",\n  \"description\": \"Novel dan karya fiksi berlatar sejarah\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/categories"
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fiksi Sejarah\",\n  \"description\": \"Deskripsi diperbarui\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/categories/1"
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/categories/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "List Books (with optional filters)",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/books?search=&author_id=&category_id=" }
+        },
+        {
+          "name": "Get Book By ID",
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/books/1" }
+        },
+        {
+          "name": "Create Book",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bumi Manusia\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"published_year\": 1980,\n  \"stock\": 5,\n  \"author_id\": 1,\n  \"category_id\": 1\n}"
+            },
+            "url": "{{base_url}}/api/v1/books"
+          }
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Bumi Manusia (Edisi Revisi)\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"published_year\": 1980,\n  \"stock\": 8,\n  \"author_id\": 1,\n  \"category_id\": 1\n}"
+            },
+            "url": "{{base_url}}/api/v1/books/1"
+          }
+        },
+        {
+          "name": "Delete Book",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/books/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrowings",
+      "item": [
+        {
+          "name": "List Borrowings",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/borrowings"
+          }
+        },
+        {
+          "name": "Get Borrowing By ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/borrowings/1"
+          }
+        },
+        {
+          "name": "Create Borrowing",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"book_id\": 1,\n  \"notes\": \"Pinjam 14 hari\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/borrowings"
+          }
+        },
+        {
+          "name": "Update Borrowing (Return Book)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"returned\",\n  \"notes\": \"Dikembalikan dalam kondisi baik\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/borrowings/1"
+          }
+        },
+        {
+          "name": "Delete Borrowing",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/borrowings/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open Library (Public API)",
+      "item": [
+        {
+          "name": "Search Books (Open Library)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/openlibrary/search?q=clean+code&limit=5&page=1"
+          }
+        },
+        {
+          "name": "Lookup Book By ISBN (Open Library)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/openlibrary/isbn/9780743273565"
+          }
+        },
+        {
+          "name": "Import Book By ISBN to MySQL",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 5\n}"
+            },
+            "url": "{{base_url}}/api/v1/openlibrary/import/9780743273565"
+          }
+        }
+      ]
+    }
+  ]
+}
