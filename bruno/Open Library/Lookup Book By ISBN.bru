@@ -1,0 +1,11 @@
+meta {
+  name: Lookup Book By ISBN
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/openlibrary/isbn/9780743273565
+  body: none
+  auth: none
+}

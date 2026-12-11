@@ -1,0 +1,22 @@
+meta {
+  name: Update Borrowing (Return Book)
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/borrowings/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "status": "returned",
+    "notes": "Dikembalikan dalam kondisi baik"
+  }
+}

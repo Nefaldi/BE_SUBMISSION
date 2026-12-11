@@ -1,0 +1,26 @@
+meta {
+  name: Update Book
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/books/1
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Bumi Manusia (Edisi Revisi)",
+    "isbn": "978-979-97312-3-4",
+    "published_year": 1980,
+    "stock": 8,
+    "author_id": 1,
+    "category_id": 1
+  }
+}

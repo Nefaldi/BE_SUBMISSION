@@ -1,0 +1,17 @@
+meta {
+  name: Search Books
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/openlibrary/search?q=clean+code&limit=5&page=1
+  body: none
+  auth: none
+}
+
+params:query {
+  q: clean code
+  limit: 5
+  page: 1
+}

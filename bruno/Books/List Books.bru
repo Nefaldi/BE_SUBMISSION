@@ -1,0 +1,17 @@
+meta {
+  name: List Books
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/books
+  body: none
+  auth: none
+}
+
+params:query {
+  ~search: bumi
+  ~author_id: 1
+  ~category_id: 1
+}

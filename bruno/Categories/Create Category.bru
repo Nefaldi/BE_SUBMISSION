@@ -1,0 +1,22 @@
+meta {
+  name: Create Category
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/categories
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Fiksi Sejarah",
+    "description": "Novel dan karya fiksi berlatar sejarah"
+  }
+}

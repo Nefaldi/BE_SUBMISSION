@@ -1,0 +1,22 @@
+meta {
+  name: Create Borrowing
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/borrowings
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "book_id": 1,
+    "notes": "Pinjam 14 hari"
+  }
+}

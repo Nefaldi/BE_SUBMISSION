@@ -1,0 +1,26 @@
+meta {
+  name: Create Book
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/books
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "title": "Bumi Manusia",
+    "isbn": "978-979-97312-3-4",
+    "published_year": 1980,
+    "stock": 5,
+    "author_id": 1,
+    "category_id": 1
+  }
+}

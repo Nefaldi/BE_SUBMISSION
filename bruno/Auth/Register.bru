@@ -1,0 +1,29 @@
+meta {
+  name: Register
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Member Satu",
+    "email": "member@example.com",
+    "password": "password123"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.data && res.body.data.token) {
+    const token = res.body.data.token;
+    bru.setVar("token", token);
+    try {
+      bru.setEnvVar("token", token);
+    } catch (e) {}
+  }
+}

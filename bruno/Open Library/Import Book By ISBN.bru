@@ -1,0 +1,21 @@
+meta {
+  name: Import Book By ISBN
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/openlibrary/import/9780743273565
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "stock": 5
+  }
+}

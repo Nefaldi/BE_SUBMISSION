@@ -1,0 +1,23 @@
+meta {
+  name: Create Author
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/authors
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Pramoedya Ananta Toer",
+    "bio": "Indonesian author of novels and short stories",
+    "nationality": "Indonesia"
+  }
+}
