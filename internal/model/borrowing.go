@@ -3,22 +3,26 @@ package model
 import "time"
 
 const (
-	BorrowStatusBorrowed = "borrowed"
-	BorrowStatusReturned = "returned"
-	BorrowStatusOverdue  = "overdue"
+	BorrowStatusBorrowed = "dipinjam"
+	BorrowStatusReturned = "dikembalikan"
+	BorrowStatusOverdue  = "terlambat"
 )
 
 type Borrowing struct {
-	ID         uint       `gorm:"primaryKey" json:"id"`
-	UserID     uint       `gorm:"index:idx_borrowings_user_id;not null" json:"user_id"`
-	BookID     uint       `gorm:"index:idx_borrowings_book_id;not null" json:"book_id"`
-	BorrowedAt time.Time  `gorm:"not null" json:"borrowed_at"`
-	DueDate    time.Time  `gorm:"not null" json:"due_date"`
-	ReturnedAt *time.Time `json:"returned_at"`
-	Status     string     `gorm:"type:enum('borrowed','returned','overdue');index:idx_borrowings_status;default:'borrowed';not null" json:"status"`
-	Notes      string     `gorm:"type:text" json:"notes"`
-	User       *User      `gorm:"foreignKey:UserID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"user,omitempty"`
-	Book       *Book      `gorm:"foreignKey:BookID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"book,omitempty"`
-	CreatedAt  time.Time  `json:"created_at"`
-	UpdatedAt  time.Time  `json:"updated_at"`
+	ID         uint       `gorm:"column:id;primaryKey" json:"id"`
+	UserID     uint       `gorm:"column:pengguna_id;index:idx_peminjaman_pengguna_id;not null" json:"pengguna_id"`
+	BookID     uint       `gorm:"column:buku_id;index:idx_peminjaman_buku_id;not null" json:"buku_id"`
+	BorrowedAt time.Time  `gorm:"column:tanggal_pinjam;not null" json:"tanggal_pinjam"`
+	DueDate    time.Time  `gorm:"column:batas_kembali;not null" json:"batas_kembali"`
+	ReturnedAt *time.Time `gorm:"column:tanggal_kembali" json:"tanggal_kembali"`
+	Status     string     `gorm:"column:status;type:enum('dipinjam','dikembalikan','terlambat');index:idx_peminjaman_status;default:'dipinjam';not null" json:"status"`
+	Notes      string     `gorm:"column:catatan;type:text" json:"catatan"`
+	User       *User      `gorm:"foreignKey:UserID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"pengguna,omitempty"`
+	Book       *Book      `gorm:"foreignKey:BookID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"buku,omitempty"`
+	CreatedAt  time.Time  `gorm:"column:dibuat_pada;autoCreateTime" json:"dibuat_pada"`
+	UpdatedAt  time.Time  `gorm:"column:diperbarui_pada;autoUpdateTime" json:"diperbarui_pada"`
+}
+
+func (Borrowing) TableName() string {
+	return "peminjaman"
 }

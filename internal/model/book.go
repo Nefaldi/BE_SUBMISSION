@@ -3,15 +3,19 @@ package model
 import "time"
 
 type Book struct {
-	ID            uint      `gorm:"primaryKey" json:"id"`
-	Title         string    `gorm:"type:varchar(200);index:idx_books_title;not null" json:"title"`
-	ISBN          string    `gorm:"column:isbn;type:varchar(30);uniqueIndex:uq_books_isbn;not null" json:"isbn"`
-	PublishedYear int       `gorm:"type:int" json:"published_year"`
-	Stock         int       `gorm:"type:int;default:0;not null" json:"stock"`
-	AuthorID      uint      `gorm:"index:idx_books_author_id;not null" json:"author_id"`
-	CategoryID    uint      `gorm:"index:idx_books_category_id;not null" json:"category_id"`
-	Author        *Author   `gorm:"foreignKey:AuthorID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"author,omitempty"`
-	Category      *Category `gorm:"foreignKey:CategoryID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"category,omitempty"`
-	CreatedAt     time.Time `json:"created_at"`
-	UpdatedAt     time.Time `json:"updated_at"`
+	ID            uint      `gorm:"column:id;primaryKey" json:"id"`
+	Title         string    `gorm:"column:judul;type:varchar(200);index:idx_buku_judul;not null" json:"judul"`
+	ISBN          string    `gorm:"column:isbn;type:varchar(30);uniqueIndex:uq_buku_isbn;not null" json:"isbn"`
+	PublishedYear int       `gorm:"column:tahun_terbit;type:int" json:"tahun_terbit"`
+	Stock         int       `gorm:"column:stok;type:int;default:0;not null" json:"stok"`
+	AuthorID      uint      `gorm:"column:penulis_id;index:idx_buku_penulis_id;not null" json:"penulis_id"`
+	CategoryID    uint      `gorm:"column:kategori_id;index:idx_buku_kategori_id;not null" json:"kategori_id"`
+	Author        *Author   `gorm:"foreignKey:AuthorID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"penulis,omitempty"`
+	Category      *Category `gorm:"foreignKey:CategoryID;constraint:OnUpdate:CASCADE,OnDelete:RESTRICT;" json:"kategori,omitempty"`
+	CreatedAt     time.Time `gorm:"column:dibuat_pada;autoCreateTime" json:"dibuat_pada"`
+	UpdatedAt     time.Time `gorm:"column:diperbarui_pada;autoUpdateTime" json:"diperbarui_pada"`
+}
+
+func (Book) TableName() string {
+	return "buku"
 }
