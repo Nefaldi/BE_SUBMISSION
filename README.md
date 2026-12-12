@@ -1,6 +1,6 @@
-# Library API (Perpustakaan) — Golang Backend
+# API Perpustakaan — Golang Backend
 
-Backend REST API Perpustakaan lengkap menggunakan **Golang**, **Chi v5**, **MySQL + GORM**, **JWT Authentication**, dan integrasi **Open Library Public API** dengan arsitektur **Clean Architecture**.
+Backend REST API Perpustakaan lengkap menggunakan **Golang**, **Chi v5**, **MySQL + GORM**, **JWT Authentication**, serta integrasi **Open Library** & **Crossref Public API** dengan arsitektur **Clean Architecture**. Seluruh nama tabel, kolom database, dan field JSON menggunakan **Bahasa Indonesia**.
 
 ## Tech Stack
 
@@ -8,55 +8,38 @@ Backend REST API Perpustakaan lengkap menggunakan **Golang**, **Chi v5**, **MySQ
 - **Router**: `github.com/go-chi/chi/v5` + `github.com/go-chi/cors`
 - **Database**: MySQL (`gorm.io/gorm` + `gorm.io/driver/mysql`)
 - **Authentication**: JWT (`github.com/golang-jwt/jwt/v5`) + `bcrypt`
-- **Public API**: Open Library API (`https://openlibrary.org`)
+- **Public API**: Open Library API (`https://openlibrary.org`) & Crossref API (`https://api.crossref.org`)
 - **Testing**: `go test`, **Bruno** (`bruno/`), serta Postman / Hoppscotch (`docs/postman_collection.json`)
 
 ## Fitur Utama
 
-- **Authentication (JWT)**: Register, Login, dan Get Profile (`/me`) dengan hashing password `bcrypt` & role (`admin`, `member`).
-- **Full CRUD 5 Tabel**: `users`, `authors`, `categories`, `books` (dengan filter `search`, `author_id`, `category_id`), dan `borrowings`.
-- **Manajemen Stok Transaksional**: Meminjam buku otomatis mengurangi stok secara atomic dalam transaksi MySQL; mengembalikan buku (`status: "returned"`) atau menghapus peminjaman aktif otomatis mengembalikan stok.
-- **Kontrol Akses Peminjaman**: `member` hanya dapat melihat/mengubah/menghapus peminjaman miliknya sendiri, sedangkan `admin` dapat mengakses semua data peminjaman.
-- **Integrasi Open Library**: Cari buku, lookup detail berdasarkan ISBN, dan impor buku langsung ke MySQL (otomatis *find-or-create* Author & Category).
+- **Authentication (JWT)**: Register, Login, dan Get Profile (`/me`) dengan hashing password `bcrypt` & peran (`admin`, `anggota`).
+- **Full CRUD 5 Tabel**: `pengguna`, `penulis`, `kategori`, `buku` (dengan filter `cari`, `penulis_id`, `kategori_id`), dan `peminjaman`.
+- **Manajemen Stok Transaksional**: Meminjam buku otomatis mengurangi `stok` secara atomic dalam transaksi MySQL; mengembalikan buku (`status: "dikembalikan"`) atau menghapus peminjaman aktif otomatis mengembalikan `stok`.
+- **Kontrol Akses Peminjaman**: `anggota` hanya dapat melihat/mengubah/menghapus peminjaman miliknya sendiri, sedangkan `admin` dapat mengakses semua data peminjaman.
+- **Integrasi Open Library & Crossref**: Cari buku/karya ilmiah, lookup detail berdasarkan ISBN/DOI, dan impor langsung ke MySQL (otomatis *find-or-create* `penulis` & `kategori`).
 
-## Struktur Proyek (Clean Architecture)
+## Skema Database (`perpustakaan_db`)
 
-```text
-.
-├── cmd/api/main.go               # Entry point, Dependency Injection, graceful shutdown
-├── internal/
-│   ├── config/                   # Loader konfigurasi dari .env
-│   ├── database/                 # Koneksi GORM MySQL & AutoMigrate
-│   ├── model/                    # 5 model tabel (users, authors, categories, books, borrowings)
-│   ├── dto/                      # Request/response payload & validasi input
-│   ├── repository/               # Akses database MySQL GORM (interface + transaksi)
-│   ├── service/                  # Business logic & validasi relasi
-│   ├── handler/                  # HTTP handler Chi & pemetaan error terpusat
-│   ├── middleware/               # JWT Auth & RequireRole middleware
-│   └── router/                   # Registrasi semua route Chi v5
-├── pkg/
-│   ├── jwt/                      # Helper generate & validate JWT
-│   ├── openlibrary/              # HTTP client Open Library Public API
-│   ├── password/                 # Helper bcrypt hash & verify
-│   └── response/                 # Standard JSON response & decoder
-├── bruno/                        # Koleksi Bruno siap buka (environments/Local.bru + semua endpoint .bru)
-├── migrations/001_init.sql       # Skema SQL MySQL lengkap untuk 5 tabel
-├── docs/postman_collection.json  # Collection siap import ke Postman / Hoppscotch
-├── .env.example                  # Template environment variable
-└── Makefile                      # Shortcut run, build, test, migrate
-```
+| Tabel | Kolom Utama | Relasi / Constraint |
+|---|---|---|
+| `pengguna` | `id`, `nama`, `email`, `kata_sandi_hash`, `peran` (`admin`/`anggota`), `dibuat_pada`, `diperbarui_pada` | `UNIQUE(email)` |
+| `penulis` | `id`, `nama`, `biografi`, `kewarganegaraan`, `dibuat_pada`, `diperbarui_pada` | `INDEX(nama)` |
+| `kategori` | `id`, `nama`, `deskripsi`, `dibuat_pada`, `diperbarui_pada` | `UNIQUE(nama)` |
+| `buku` | `id`, `judul`, `isbn`, `tahun_terbit`, `stok`, `penulis_id`, `kategori_id`, `dibuat_pada`, `diperbarui_pada` | `UNIQUE(isbn)`, FK → `penulis(id)` & `kategori(id)` |
+| `peminjaman` | `id`, `pengguna_id`, `buku_id`, `tanggal_pinjam`, `batas_kembali`, `tanggal_kembali`, `status` (`dipinjam`/`dikembalikan`/`terlambat`), `catatan`, `dibuat_pada`, `diperbarui_pada` | FK → `pengguna(id)` & `buku(id)` |
 
 ## Cara Setup & Menjalankan
 
 ### 1. Siapkan Database MySQL
 
-Jalankan skema SQL untuk membuat database `library_db` beserta 5 tabelnya:
+Jalankan skema SQL untuk membuat database `perpustakaan_db` beserta 5 tabelnya:
 
 ```bash
 mysql -u root -p < migrations/001_init.sql
 ```
 
-*(Opsional: Jika `DB_AUTO_MIGRATE=true` di `.env`, GORM otomatis menyinkronkan tabel saat server dijalankan — pastikan database `library_db` sudah dibuat terlebih dahulu.)*
+*(Opsional: Jika `DB_AUTO_MIGRATE=true` di `.env`, GORM otomatis menyinkronkan tabel saat server dijalankan — pastikan database `perpustakaan_db` sudah dibuat terlebih dahulu.)*
 
 ### 2. Konfigurasi Environment
 
@@ -67,7 +50,7 @@ DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
 DB_PASSWORD=password_mysql_kamu
-DB_NAME=library_db
+DB_NAME=perpustakaan_db
 JWT_SECRET=ganti-dengan-secret-panjang-dan-acak
 ```
 
@@ -101,19 +84,22 @@ go test -v ./...
 | Resource | Method & Path | Auth | Keterangan |
 |---|---|---|---|
 | Health | `GET /health` | Public | Cek status server |
-| Auth | `POST /api/v1/auth/register` | Public | Daftar akun baru |
-| Auth | `POST /api/v1/auth/login` | Public | Login & dapatkan JWT |
-| Auth | `GET /api/v1/auth/me` | JWT | Lihat profil user login |
-| Authors | `GET /api/v1/authors`, `GET /api/v1/authors/{id}` | Public | List & detail penulis |
-| Authors | `POST /api/v1/authors`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus penulis |
-| Categories | `GET /api/v1/categories`, `GET /api/v1/categories/{id}` | Public | List & detail kategori |
-| Categories | `POST /api/v1/categories`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus kategori |
-| Books | `GET /api/v1/books`, `GET /api/v1/books/{id}` | Public | List (filter `search`, `author_id`, `category_id`) & detail buku |
-| Books | `POST /api/v1/books`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus buku |
-| Borrowings | `GET /api/v1/borrowings`, `GET /api/v1/borrowings/{id}` | JWT | List & detail peminjaman |
-| Borrowings | `POST /api/v1/borrowings` | JWT | Pinjam buku (stok -1) |
-| Borrowings | `PUT /api/v1/borrowings/{id}` | JWT | Update/kembalikan buku (`status: returned` → stok +1) |
-| Borrowings | `DELETE /api/v1/borrowings/{id}` | JWT | Hapus peminjaman (stok +1 jika belum kembali) |
+| Auth | `POST /api/v1/auth/register` | Public | Daftar akun baru (`nama`, `email`, `kata_sandi`) |
+| Auth | `POST /api/v1/auth/login` | Public | Login & dapatkan JWT (`email`, `kata_sandi`) |
+| Auth | `GET /api/v1/auth/me` | JWT | Lihat profil pengguna login |
+| Penulis | `GET /api/v1/authors`, `GET /api/v1/authors/{id}` | Public | List & detail penulis |
+| Penulis | `POST /api/v1/authors`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus penulis |
+| Kategori | `GET /api/v1/categories`, `GET /api/v1/categories/{id}` | Public | List & detail kategori |
+| Kategori | `POST /api/v1/categories`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus kategori |
+| Buku | `GET /api/v1/books`, `GET /api/v1/books/{id}` | Public | List (filter `cari`, `penulis_id`, `kategori_id`) & detail buku |
+| Buku | `POST /api/v1/books`, `PUT /{id}`, `DELETE /{id}` | JWT | Tambah, ubah, hapus buku |
+| Peminjaman | `GET /api/v1/borrowings`, `GET /api/v1/borrowings/{id}` | JWT | List & detail peminjaman |
+| Peminjaman | `POST /api/v1/borrowings` | JWT | Pinjam buku (`buku_id` → `stok` -1) |
+| Peminjaman | `PUT /api/v1/borrowings/{id}` | JWT | Update/kembalikan buku (`status: "dikembalikan"` → `stok` +1) |
+| Peminjaman | `DELETE /api/v1/borrowings/{id}` | JWT | Hapus peminjaman (`stok` +1 jika belum dikembalikan) |
 | Open Library | `GET /api/v1/openlibrary/search?q=...&limit=10&page=1` | Public | Cari buku dari Open Library |
 | Open Library | `GET /api/v1/openlibrary/isbn/{isbn}` | Public | Lookup detail buku via ISBN |
-| Open Library | `POST /api/v1/openlibrary/import/{isbn}` | JWT | Impor buku dari Open Library ke MySQL |
+| Open Library | `POST /api/v1/openlibrary/import/{isbn}` | JWT | Impor buku dari Open Library ke MySQL (`stok`) |
+| Crossref | `GET /api/v1/crossref/search?q=...&tipe=book&limit=10&page=1` | Public | Cari karya/buku ilmiah dari Crossref (`tipe` opsional) |
+| Crossref | `GET /api/v1/crossref/works/{doi}` | Public | Lookup detail karya via DOI (mendukung `/` di dalam DOI) |
+| Crossref | `POST /api/v1/crossref/import/{doi}` | JWT | Impor karya/buku dari Crossref ke MySQL (`stok`) |
