@@ -96,7 +96,7 @@ func (s *openLibraryService) ImportBookByISBN(ctx context.Context, isbn string, 
 		return nil, fmt.Errorf("%w: book with ISBN %s already exists", ErrConflict, detail.ISBN)
 	}
 
-	authorName := "Unknown Author"
+	authorName := "Penulis Tidak Diketahui"
 	if len(detail.Authors) > 0 && strings.TrimSpace(detail.Authors[0]) != "" {
 		authorName = truncate(strings.TrimSpace(detail.Authors[0]), 120)
 	}
@@ -105,7 +105,7 @@ func (s *openLibraryService) ImportBookByISBN(ctx context.Context, isbn string, 
 		return nil, err
 	}
 
-	categoryName := "General"
+	categoryName := "Umum"
 	if len(detail.Subjects) > 0 && strings.TrimSpace(detail.Subjects[0]) != "" {
 		categoryName = truncate(strings.TrimSpace(detail.Subjects[0]), 100)
 	}
@@ -164,7 +164,7 @@ func (s *openLibraryService) findOrCreateCategory(ctx context.Context, name stri
 
 	category = &model.Category{
 		Name:        name,
-		Description: "Imported from Open Library",
+		Description: "Diimpor dari Open Library",
 	}
 	if err := s.categoryRepo.Create(ctx, category); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {

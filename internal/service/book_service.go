@@ -124,14 +124,14 @@ func (s *bookService) Delete(ctx context.Context, id uint) error {
 func (s *bookService) verifyRelations(ctx context.Context, authorID, categoryID uint) error {
 	if _, err := s.authorRepo.FindByID(ctx, authorID); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: author_id %d does not exist", ErrInvalidInput, authorID)
+			return fmt.Errorf("%w: penulis_id %d does not exist", ErrInvalidInput, authorID)
 		}
 		return fmt.Errorf("verify author: %w", err)
 	}
 
 	if _, err := s.categoryRepo.FindByID(ctx, categoryID); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: category_id %d does not exist", ErrInvalidInput, categoryID)
+			return fmt.Errorf("%w: kategori_id %d does not exist", ErrInvalidInput, categoryID)
 		}
 		return fmt.Errorf("verify category: %w", err)
 	}
