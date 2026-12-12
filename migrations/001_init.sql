@@ -1,89 +1,89 @@
 -- ============================================================================
--- Library Management API - Initial MySQL Schema (5 Tables)
--- Tables: users, authors, categories, books, borrowings
+-- API Perpustakaan - Skema Awal MySQL (5 Tabel)
+-- Tabel: pengguna, penulis, kategori, buku, peminjaman
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS library_db
+CREATE DATABASE IF NOT EXISTS perpustakaan_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE library_db;
+USE perpustakaan_db;
 
--- 1. Users table (Authentication & Role-based Access)
-CREATE TABLE IF NOT EXISTS users (
-    id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name          VARCHAR(100) NOT NULL,
-    email         VARCHAR(150) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    role          ENUM('admin', 'member') NOT NULL DEFAULT 'member',
-    created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    updated_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    UNIQUE KEY uq_users_email (email)
+-- 1. Tabel pengguna (Autentikasi & Peran)
+CREATE TABLE IF NOT EXISTS pengguna (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama            VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) NOT NULL,
+    kata_sandi_hash VARCHAR(255) NOT NULL,
+    peran           ENUM('admin', 'anggota') NOT NULL DEFAULT 'anggota',
+    dibuat_pada     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    diperbarui_pada DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uq_pengguna_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 2. Authors table
-CREATE TABLE IF NOT EXISTS authors (
-    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(120) NOT NULL,
-    bio         TEXT NULL,
-    nationality VARCHAR(80) NULL,
-    created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    updated_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    INDEX idx_authors_name (name)
+-- 2. Tabel penulis
+CREATE TABLE IF NOT EXISTS penulis (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama            VARCHAR(120) NOT NULL,
+    biografi        TEXT NULL,
+    kewarganegaraan VARCHAR(80) NULL,
+    dibuat_pada     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    diperbarui_pada DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    INDEX idx_penulis_nama (nama)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Categories table
-CREATE TABLE IF NOT EXISTS categories (
-    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL,
-    description TEXT NULL,
-    created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    updated_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    UNIQUE KEY uq_categories_name (name)
+-- 3. Tabel kategori
+CREATE TABLE IF NOT EXISTS kategori (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nama            VARCHAR(100) NOT NULL,
+    deskripsi       TEXT NULL,
+    dibuat_pada     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    diperbarui_pada DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uq_kategori_nama (nama)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Books table (references authors & categories)
-CREATE TABLE IF NOT EXISTS books (
-    id             BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    title          VARCHAR(200) NOT NULL,
-    isbn           VARCHAR(30) NOT NULL,
-    published_year INT NULL,
-    stock          INT NOT NULL DEFAULT 0,
-    author_id      BIGINT UNSIGNED NOT NULL,
-    category_id    BIGINT UNSIGNED NOT NULL,
-    created_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    updated_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    UNIQUE KEY uq_books_isbn (isbn),
-    INDEX idx_books_title (title),
-    INDEX idx_books_author_id (author_id),
-    INDEX idx_books_category_id (category_id),
-    CONSTRAINT fk_books_author
-        FOREIGN KEY (author_id) REFERENCES authors (id)
+-- 4. Tabel buku (relasi ke penulis & kategori)
+CREATE TABLE IF NOT EXISTS buku (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    judul           VARCHAR(200) NOT NULL,
+    isbn            VARCHAR(30) NOT NULL,
+    tahun_terbit    INT NULL,
+    stok            INT NOT NULL DEFAULT 0,
+    penulis_id      BIGINT UNSIGNED NOT NULL,
+    kategori_id     BIGINT UNSIGNED NOT NULL,
+    dibuat_pada     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    diperbarui_pada DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    UNIQUE KEY uq_buku_isbn (isbn),
+    INDEX idx_buku_judul (judul),
+    INDEX idx_buku_penulis_id (penulis_id),
+    INDEX idx_buku_kategori_id (kategori_id),
+    CONSTRAINT fk_buku_penulis
+        FOREIGN KEY (penulis_id) REFERENCES penulis (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_books_category
-        FOREIGN KEY (category_id) REFERENCES categories (id)
+    CONSTRAINT fk_buku_kategori
+        FOREIGN KEY (kategori_id) REFERENCES kategori (id)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 5. Borrowings table (references users & books)
-CREATE TABLE IF NOT EXISTS borrowings (
-    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id     BIGINT UNSIGNED NOT NULL,
-    book_id     BIGINT UNSIGNED NOT NULL,
-    borrowed_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    due_date    DATETIME(3) NOT NULL,
-    returned_at DATETIME(3) NULL,
-    status      ENUM('borrowed', 'returned', 'overdue') NOT NULL DEFAULT 'borrowed',
-    notes       TEXT NULL,
-    created_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    updated_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    INDEX idx_borrowings_user_id (user_id),
-    INDEX idx_borrowings_book_id (book_id),
-    INDEX idx_borrowings_status (status),
-    CONSTRAINT fk_borrowings_user
-        FOREIGN KEY (user_id) REFERENCES users (id)
+-- 5. Tabel peminjaman (relasi ke pengguna & buku)
+CREATE TABLE IF NOT EXISTS peminjaman (
+    id              BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    pengguna_id     BIGINT UNSIGNED NOT NULL,
+    buku_id         BIGINT UNSIGNED NOT NULL,
+    tanggal_pinjam  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    batas_kembali   DATETIME(3) NOT NULL,
+    tanggal_kembali DATETIME(3) NULL,
+    status          ENUM('dipinjam', 'dikembalikan', 'terlambat') NOT NULL DEFAULT 'dipinjam',
+    catatan         TEXT NULL,
+    dibuat_pada     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    diperbarui_pada DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    INDEX idx_peminjaman_pengguna_id (pengguna_id),
+    INDEX idx_peminjaman_buku_id (buku_id),
+    INDEX idx_peminjaman_status (status),
+    CONSTRAINT fk_peminjaman_pengguna
+        FOREIGN KEY (pengguna_id) REFERENCES pengguna (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_borrowings_book
-        FOREIGN KEY (book_id) REFERENCES books (id)
+    CONSTRAINT fk_peminjaman_buku
+        FOREIGN KEY (buku_id) REFERENCES buku (id)
         ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
