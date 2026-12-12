@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Library API (Golang + Chi + GORM + JWT + Open Library)",
-    "description": "Complete REST API collection for Postman & Hoppscotch. Run Register or Login first to automatically save {{token}}.",
+    "description": "Koleksi REST API lengkap untuk Postman & Hoppscotch. Jalankan Register atau Login terlebih dahulu untuk menyimpan {{token}} secara otomatis.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -48,7 +48,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Member Satu\",\n  \"email\": \"member@example.com\",\n  \"password\": \"password123\"\n}"
+              "raw": "{\n  \"nama\": \"Anggota Satu\",\n  \"email\": \"anggota@example.com\",\n  \"kata_sandi\": \"password123\"\n}"
             },
             "url": "{{base_url}}/api/v1/auth/register"
           }
@@ -76,7 +76,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"member@example.com\",\n  \"password\": \"password123\"\n}"
+              "raw": "{\n  \"email\": \"anggota@example.com\",\n  \"kata_sandi\": \"password123\"\n}"
             },
             "url": "{{base_url}}/api/v1/auth/login"
           }
@@ -94,7 +94,7 @@
       ]
     },
     {
-      "name": "Authors",
+      "name": "Authors (Penulis)",
       "item": [
         {
           "name": "List Authors",
@@ -114,7 +114,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Pramoedya Ananta Toer\",\n  \"bio\": \"Indonesian author of novels and short stories\",\n  \"nationality\": \"Indonesia\"\n}"
+              "raw": "{\n  \"nama\": \"Pramoedya Ananta Toer\",\n  \"biografi\": \"Penulis novel dan cerita pendek Indonesia\",\n  \"kewarganegaraan\": \"Indonesia\"\n}"
             },
             "url": "{{base_url}}/api/v1/authors"
           }
@@ -129,7 +129,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Pramoedya Ananta Toer\",\n  \"bio\": \"Updated biography\",\n  \"nationality\": \"Indonesia\"\n}"
+              "raw": "{\n  \"nama\": \"Pramoedya Ananta Toer\",\n  \"biografi\": \"Biografi diperbarui\",\n  \"kewarganegaraan\": \"Indonesia\"\n}"
             },
             "url": "{{base_url}}/api/v1/authors/1"
           }
@@ -147,7 +147,7 @@
       ]
     },
     {
-      "name": "Categories",
+      "name": "Categories (Kategori)",
       "item": [
         {
           "name": "List Categories",
@@ -167,7 +167,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fiksi Sejarah\",\n  \"description\": \"Novel dan karya fiksi berlatar sejarah\"\n}"
+              "raw": "{\n  \"nama\": \"Fiksi Sejarah\",\n  \"deskripsi\": \"Novel dan karya fiksi berlatar sejarah\"\n}"
             },
             "url": "{{base_url}}/api/v1/categories"
           }
@@ -182,7 +182,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fiksi Sejarah\",\n  \"description\": \"Deskripsi diperbarui\"\n}"
+              "raw": "{\n  \"nama\": \"Fiksi Sejarah\",\n  \"deskripsi\": \"Deskripsi diperbarui\"\n}"
             },
             "url": "{{base_url}}/api/v1/categories/1"
           }
@@ -200,11 +200,11 @@
       ]
     },
     {
-      "name": "Books",
+      "name": "Books (Buku)",
       "item": [
         {
           "name": "List Books (with optional filters)",
-          "request": { "method": "GET", "url": "{{base_url}}/api/v1/books?search=&author_id=&category_id=" }
+          "request": { "method": "GET", "url": "{{base_url}}/api/v1/books?cari=&penulis_id=&kategori_id=" }
         },
         {
           "name": "Get Book By ID",
@@ -220,7 +220,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Bumi Manusia\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"published_year\": 1980,\n  \"stock\": 5,\n  \"author_id\": 1,\n  \"category_id\": 1\n}"
+              "raw": "{\n  \"judul\": \"Bumi Manusia\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"tahun_terbit\": 1980,\n  \"stok\": 5,\n  \"penulis_id\": 1,\n  \"kategori_id\": 1\n}"
             },
             "url": "{{base_url}}/api/v1/books"
           }
@@ -235,7 +235,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Bumi Manusia (Edisi Revisi)\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"published_year\": 1980,\n  \"stock\": 8,\n  \"author_id\": 1,\n  \"category_id\": 1\n}"
+              "raw": "{\n  \"judul\": \"Bumi Manusia (Edisi Revisi)\",\n  \"isbn\": \"978-979-97312-3-4\",\n  \"tahun_terbit\": 1980,\n  \"stok\": 8,\n  \"penulis_id\": 1,\n  \"kategori_id\": 1\n}"
             },
             "url": "{{base_url}}/api/v1/books/1"
           }
@@ -253,7 +253,7 @@
       ]
     },
     {
-      "name": "Borrowings",
+      "name": "Borrowings (Peminjaman)",
       "item": [
         {
           "name": "List Borrowings",
@@ -285,7 +285,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"book_id\": 1,\n  \"notes\": \"Pinjam 14 hari\"\n}"
+              "raw": "{\n  \"buku_id\": 1,\n  \"catatan\": \"Pinjam 14 hari\"\n}"
             },
             "url": "{{base_url}}/api/v1/borrowings"
           }
@@ -300,7 +300,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"returned\",\n  \"notes\": \"Dikembalikan dalam kondisi baik\"\n}"
+              "raw": "{\n  \"status\": \"dikembalikan\",\n  \"catatan\": \"Dikembalikan dalam kondisi baik\"\n}"
             },
             "url": "{{base_url}}/api/v1/borrowings/1"
           }
@@ -344,9 +344,43 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"stock\": 5\n}"
+              "raw": "{\n  \"stok\": 5\n}"
             },
             "url": "{{base_url}}/api/v1/openlibrary/import/9780743273565"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Crossref (Public API)",
+      "item": [
+        {
+          "name": "Search Works (Crossref)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/crossref/search?q=clean+architecture&limit=5&page=1"
+          }
+        },
+        {
+          "name": "Lookup Work By DOI (Crossref)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/crossref/works/10.1037/0003-066X.59.1.29"
+          }
+        },
+        {
+          "name": "Import Work By DOI to MySQL",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stok\": 5\n}"
+            },
+            "url": "{{base_url}}/api/v1/crossref/import/10.1037/0003-066X.59.1.29"
           }
         }
       ]
