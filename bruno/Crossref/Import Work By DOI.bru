@@ -1,0 +1,21 @@
+meta {
+  name: Import Work By DOI
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/crossref/import/10.1037/0003-066X.59.1.29
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "stok": 5
+  }
+}
