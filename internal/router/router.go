@@ -22,6 +22,7 @@ type Handlers struct {
 	Book        *handler.BookHandler
 	Borrowing   *handler.BorrowingHandler
 	OpenLibrary *handler.OpenLibraryHandler
+	Crossref    *handler.CrossrefHandler
 }
 
 func New(h Handlers, jwtManager *jwtpkg.Manager) http.Handler {
@@ -126,6 +127,19 @@ func New(h Handlers, jwtManager *jwtpkg.Manager) http.Handler {
 				ol.Group(func(protected chi.Router) {
 					protected.Use(authMW)
 					protected.Post("/import/{isbn}", h.OpenLibrary.ImportByISBN)
+				})
+			})
+		}
+
+		// Crossref Public API integration
+		if h.Crossref != nil {
+			api.Route("/crossref", func(cr chi.Router) {
+				cr.Get("/search", h.Crossref.Search)
+				cr.Get("/works/*", h.Crossref.GetByDOI)
+
+				cr.Group(func(protected chi.Router) {
+					protected.Use(authMW)
+					protected.Post("/import/*", h.Crossref.ImportByDOI)
 				})
 			})
 		}

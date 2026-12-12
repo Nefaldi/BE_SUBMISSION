@@ -16,6 +16,7 @@ import (
 	"library-api/internal/repository"
 	"library-api/internal/router"
 	"library-api/internal/service"
+	"library-api/pkg/crossref"
 	jwtpkg "library-api/pkg/jwt"
 	"library-api/pkg/openlibrary"
 )
@@ -425,6 +426,43 @@ func (s *stubOpenLibraryClient) GetBookByISBN(_ context.Context, isbn string) (*
 	return nil, openlibrary.ErrBookNotFound
 }
 
+// Stub Crossref client
+type stubCrossrefClient struct{}
+
+func (s *stubCrossrefClient) SearchWorks(_ context.Context, query, workType string, limit, page int) (*crossref.SearchResult, error) {
+	return &crossref.SearchResult{
+		Total: 1,
+		Page:  page,
+		Limit: limit,
+		Works: []crossref.WorkDetail{
+			{
+				DOI:           "10.1007/978-3-319-12345-6",
+				Title:         "Crossref result for " + query,
+				Type:          workType,
+				Authors:       []string{"Jane Doe"},
+				PublishedYear: 2022,
+			},
+		},
+	}, nil
+}
+
+func (s *stubCrossrefClient) GetWorkByDOI(_ context.Context, doi string) (*crossref.WorkDetail, error) {
+	if doi == "10.1007/978-3-319-12345-6" {
+		return &crossref.WorkDetail{
+			DOI:           doi,
+			Title:         "Clean Software Systems",
+			Type:          "book",
+			Authors:       []string{"Martin Fowler"},
+			Publisher:     "Springer",
+			PublishedYear: 2022,
+			ISBNs:         []string{"978-3-319-12345-6"},
+			Subjects:      []string{"Software Engineering"},
+			URL:           "https://doi.org/" + doi,
+		}, nil
+	}
+	return nil, crossref.ErrWorkNotFound
+}
+
 func newTestApp() (http.Handler, *memStore) {
 	store := newMemStore()
 	jwtMgr := jwtpkg.NewManager("router-test-secret", time.Hour)
@@ -440,6 +478,7 @@ func newTestApp() (http.Handler, *memStore) {
 	bookSvc := service.NewBookService(bookRepo, authorRepo, categoryRepo)
 	borrowingSvc := service.NewBorrowingService(borrowingRepo, bookRepo)
 	olSvc := service.NewOpenLibraryService(&stubOpenLibraryClient{}, bookRepo, authorRepo, categoryRepo)
+	crSvc := service.NewCrossrefService(&stubCrossrefClient{}, bookRepo, authorRepo, categoryRepo)
 
 	h := router.New(router.Handlers{
 		Health:      handler.NewHealthHandler(),
@@ -449,6 +488,7 @@ func newTestApp() (http.Handler, *memStore) {
 		Book:        handler.NewBookHandler(bookSvc),
 		Borrowing:   handler.NewBorrowingHandler(borrowingSvc),
 		OpenLibrary: handler.NewOpenLibraryHandler(olSvc),
+		Crossref:    handler.NewCrossrefHandler(crSvc),
 	}, jwtMgr)
 
 	return h, store
@@ -475,7 +515,7 @@ func doReq(r http.Handler, method, target, token, body string) *httptest.Respons
 
 func registerUser(t *testing.T, r http.Handler, name, email string) string {
 	t.Helper()
-	rec := doReq(r, http.MethodPost, "/api/v1/auth/register", "", fmt.Sprintf(`{"name":%q,"email":%q,"password":"password123"}`, name, email))
+	rec := doReq(r, http.MethodPost, "/api/v1/auth/register", "", fmt.Sprintf(`{"nama":%q,"email":%q,"kata_sandi":"password123"}`, name, email))
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("register %s expected 201, got %d: %s", email, rec.Code, rec.Body.String())
 	}
@@ -505,7 +545,7 @@ func TestHealthAndAuthFlow(t *testing.T) {
 	if rec := doReq(r, http.MethodGet, "/api/v1/auth/me", token, ""); rec.Code != http.StatusOK {
 		t.Fatalf("GET /api/v1/auth/me with token expected 200, got %d", rec.Code)
 	}
-	if rec := doReq(r, http.MethodPost, "/api/v1/auth/login", "", `{"email":"siti@example.com","password":"password123"}`); rec.Code != http.StatusOK {
+	if rec := doReq(r, http.MethodPost, "/api/v1/auth/login", "", `{"email":"siti@example.com","kata_sandi":"password123"}`); rec.Code != http.StatusOK {
 		t.Fatalf("POST /api/v1/auth/login expected 200, got %d", rec.Code)
 	}
 }
@@ -515,31 +555,31 @@ func TestFullLibraryCRUDAndStockFlow(t *testing.T) {
 	tokenA := registerUser(t, r, "Alice", "alice@example.com")
 	tokenB := registerUser(t, r, "Bob", "bob@example.com")
 
-	// 1. Authors CRUD
-	rec := doReq(r, http.MethodPost, "/api/v1/authors", tokenA, `{"name":"Pramoedya Ananta Toer","nationality":"Indonesia"}`)
+	// 1. Authors (penulis) CRUD
+	rec := doReq(r, http.MethodPost, "/api/v1/authors", tokenA, `{"nama":"Pramoedya Ananta Toer","kewarganegaraan":"Indonesia"}`)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create author expected 201, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if rec := doReq(r, http.MethodPut, "/api/v1/authors/1", tokenA, `{"name":"Pramoedya A. Toer","bio":"Novelis","nationality":"Indonesia"}`); rec.Code != http.StatusOK {
+	if rec := doReq(r, http.MethodPut, "/api/v1/authors/1", tokenA, `{"nama":"Pramoedya A. Toer","biografi":"Novelis","kewarganegaraan":"Indonesia"}`); rec.Code != http.StatusOK {
 		t.Fatalf("update author expected 200, got %d", rec.Code)
 	}
 	if rec := doReq(r, http.MethodGet, "/api/v1/authors", "", ""); rec.Code != http.StatusOK {
 		t.Fatalf("list authors expected 200, got %d", rec.Code)
 	}
 
-	// 2. Categories CRUD + duplicate protection
-	if rec := doReq(r, http.MethodPost, "/api/v1/categories", tokenA, `{"name":"Fiksi Sejarah","description":"Novel sejarah"}`); rec.Code != http.StatusCreated {
+	// 2. Categories (kategori) CRUD + duplicate protection
+	if rec := doReq(r, http.MethodPost, "/api/v1/categories", tokenA, `{"nama":"Fiksi Sejarah","deskripsi":"Novel sejarah"}`); rec.Code != http.StatusCreated {
 		t.Fatalf("create category expected 201, got %d", rec.Code)
 	}
-	if rec := doReq(r, http.MethodPost, "/api/v1/categories", tokenA, `{"name":"Fiksi Sejarah"}`); rec.Code != http.StatusConflict {
+	if rec := doReq(r, http.MethodPost, "/api/v1/categories", tokenA, `{"nama":"Fiksi Sejarah"}`); rec.Code != http.StatusConflict {
 		t.Fatalf("duplicate category expected 409, got %d", rec.Code)
 	}
 
-	// 3. Books CRUD + search filter
-	if rec := doReq(r, http.MethodPost, "/api/v1/books", tokenA, `{"title":"Bumi Manusia","isbn":"9789799731234","published_year":1980,"stock":1,"author_id":1,"category_id":1}`); rec.Code != http.StatusCreated {
+	// 3. Books (buku) CRUD + search filter
+	if rec := doReq(r, http.MethodPost, "/api/v1/books", tokenA, `{"judul":"Bumi Manusia","isbn":"9789799731234","tahun_terbit":1980,"stok":1,"penulis_id":1,"kategori_id":1}`); rec.Code != http.StatusCreated {
 		t.Fatalf("create book expected 201, got %d: %s", rec.Code, rec.Body.String())
 	}
-	if rec := doReq(r, http.MethodGet, "/api/v1/books?search=bumi&author_id=1&category_id=1", "", ""); rec.Code != http.StatusOK {
+	if rec := doReq(r, http.MethodGet, "/api/v1/books?cari=bumi&penulis_id=1&kategori_id=1", "", ""); rec.Code != http.StatusOK {
 		t.Fatalf("search books expected 200, got %d", rec.Code)
 	}
 
@@ -548,8 +588,8 @@ func TestFullLibraryCRUDAndStockFlow(t *testing.T) {
 		t.Fatalf("delete referenced author expected 409, got %d", rec.Code)
 	}
 
-	// 4. Borrowings CRUD + stock decrement/restore + ownership enforcement
-	if rec := doReq(r, http.MethodPost, "/api/v1/borrowings", tokenA, `{"book_id":1,"notes":"Pinjam 2 minggu"}`); rec.Code != http.StatusCreated {
+	// 4. Borrowings (peminjaman) CRUD + stock decrement/restore + ownership enforcement
+	if rec := doReq(r, http.MethodPost, "/api/v1/borrowings", tokenA, `{"buku_id":1,"catatan":"Pinjam 2 minggu"}`); rec.Code != http.StatusCreated {
 		t.Fatalf("borrow book expected 201, got %d: %s", rec.Code, rec.Body.String())
 	}
 	if store.books[1].Stock != 0 {
@@ -557,17 +597,17 @@ func TestFullLibraryCRUDAndStockFlow(t *testing.T) {
 	}
 
 	// Out of stock -> 409
-	if rec := doReq(r, http.MethodPost, "/api/v1/borrowings", tokenB, `{"book_id":1}`); rec.Code != http.StatusConflict {
+	if rec := doReq(r, http.MethodPost, "/api/v1/borrowings", tokenB, `{"buku_id":1}`); rec.Code != http.StatusConflict {
 		t.Fatalf("borrow out-of-stock book expected 409, got %d", rec.Code)
 	}
 
-	// Bob cannot view or update Alice's borrowing -> 403
+	// Bob cannot view Alice's borrowing -> 403
 	if rec := doReq(r, http.MethodGet, "/api/v1/borrowings/1", tokenB, ""); rec.Code != http.StatusForbidden {
 		t.Fatalf("other user viewing borrowing expected 403, got %d", rec.Code)
 	}
 
 	// Alice returns the book -> stock restored to 1
-	if rec := doReq(r, http.MethodPut, "/api/v1/borrowings/1", tokenA, `{"status":"returned","notes":"Sudah kembali"}`); rec.Code != http.StatusOK {
+	if rec := doReq(r, http.MethodPut, "/api/v1/borrowings/1", tokenA, `{"status":"dikembalikan","catatan":"Sudah kembali"}`); rec.Code != http.StatusOK {
 		t.Fatalf("return borrowing expected 200, got %d: %s", rec.Code, rec.Body.String())
 	}
 	if store.books[1].Stock != 1 {
@@ -607,12 +647,12 @@ func TestOpenLibrarySearchLookupAndImport(t *testing.T) {
 	}
 
 	// Import requires JWT
-	if rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", "", `{"stock":4}`); rec.Code != http.StatusUnauthorized {
+	if rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", "", `{"stok":4}`); rec.Code != http.StatusUnauthorized {
 		t.Fatalf("import without token expected 401, got %d", rec.Code)
 	}
 
 	// Import creates Author, Category, and Book
-	rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", token, `{"stock":4}`)
+	rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", token, `{"stok":4}`)
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("import expected 201, got %d: %s", rec.Code, rec.Body.String())
 	}
@@ -625,7 +665,48 @@ func TestOpenLibrarySearchLookupAndImport(t *testing.T) {
 	}
 
 	// Duplicate import -> 409
-	if rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", token, `{"stock":2}`); rec.Code != http.StatusConflict {
+	if rec := doReq(r, http.MethodPost, "/api/v1/openlibrary/import/9780743273565", token, `{"stok":2}`); rec.Code != http.StatusConflict {
 		t.Fatalf("duplicate import expected 409, got %d", rec.Code)
+	}
+}
+
+func TestCrossrefSearchLookupAndImport(t *testing.T) {
+	r, store := newTestApp()
+	token := registerUser(t, r, "Researcher", "res@example.com")
+
+	if rec := doReq(r, http.MethodGet, "/api/v1/crossref/search", "", ""); rec.Code != http.StatusBadRequest {
+		t.Fatalf("expected 400 for empty query, got %d", rec.Code)
+	}
+	if rec := doReq(r, http.MethodGet, "/api/v1/crossref/search?q=software&tipe=book&limit=5", "", ""); rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 for crossref search, got %d", rec.Code)
+	}
+	if rec := doReq(r, http.MethodGet, "/api/v1/crossref/works/10.1007/978-3-319-12345-6", "", ""); rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 for known DOI, got %d: %s", rec.Code, rec.Body.String())
+	}
+	if rec := doReq(r, http.MethodGet, "/api/v1/crossref/works/10.9999/unknown", "", ""); rec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown DOI, got %d", rec.Code)
+	}
+
+	// Import requires JWT
+	if rec := doReq(r, http.MethodPost, "/api/v1/crossref/import/10.1007/978-3-319-12345-6", "", `{"stok":3}`); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("crossref import without token expected 401, got %d", rec.Code)
+	}
+
+	// Import creates Author, Category, and Book
+	rec := doReq(r, http.MethodPost, "/api/v1/crossref/import/10.1007/978-3-319-12345-6", token, `{"stok":3}`)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("crossref import expected 201, got %d: %s", rec.Code, rec.Body.String())
+	}
+	if len(store.authors) != 1 || len(store.categories) != 1 || len(store.books) != 1 {
+		t.Fatalf("expected 1 author, 1 category, 1 book created; got authors=%d categories=%d books=%d",
+			len(store.authors), len(store.categories), len(store.books))
+	}
+	if store.books[1].ISBN != "9783319123456" || store.books[1].PublishedYear != 2022 || store.books[1].Stock != 3 {
+		t.Fatalf("unexpected imported crossref book: %+v", store.books[1])
+	}
+
+	// Duplicate import -> 409
+	if rec := doReq(r, http.MethodPost, "/api/v1/crossref/import/10.1007/978-3-319-12345-6", token, `{"stok":2}`); rec.Code != http.StatusConflict {
+		t.Fatalf("duplicate crossref import expected 409, got %d", rec.Code)
 	}
 }
