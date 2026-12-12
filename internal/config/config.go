@@ -14,10 +14,18 @@ type Config struct {
 	DB          DBConfig
 	JWT         JWTConfig
 	OpenLibrary OpenLibraryConfig
+	Crossref    CrossrefConfig
 }
 
 type OpenLibraryConfig struct {
 	BaseURL   string
+	UserAgent string
+	Timeout   time.Duration
+}
+
+type CrossrefConfig struct {
+	BaseURL   string
+	Mailto    string
 	UserAgent string
 	Timeout   time.Duration
 }
@@ -47,6 +55,7 @@ func Load() (*Config, error) {
 
 	jwtHours := getEnvInt("JWT_EXPIRES_HOURS", 24)
 	olTimeoutSec := getEnvInt("OPEN_LIBRARY_TIMEOUT_SECONDS", 10)
+	crTimeoutSec := getEnvInt("CROSSREF_TIMEOUT_SECONDS", 10)
 	cfg := &Config{
 		App: AppConfig{
 			Env:  getEnv("APP_ENV", "development"),
@@ -57,7 +66,7 @@ func Load() (*Config, error) {
 			Port:        getEnv("DB_PORT", "3306"),
 			User:        getEnv("DB_USER", "root"),
 			Password:    getEnv("DB_PASSWORD", ""),
-			Name:        getEnv("DB_NAME", "library_db"),
+			Name:        getEnv("DB_NAME", "perpustakaan_db"),
 			AutoMigrate: getEnvBool("DB_AUTO_MIGRATE", true),
 		},
 		JWT: JWTConfig{
@@ -68,6 +77,12 @@ func Load() (*Config, error) {
 			BaseURL:   getEnv("OPEN_LIBRARY_BASE_URL", "https://openlibrary.org"),
 			UserAgent: getEnv("OPEN_LIBRARY_USER_AGENT", "LibraryAPI/1.0 (library-api@local)"),
 			Timeout:   time.Duration(olTimeoutSec) * time.Second,
+		},
+		Crossref: CrossrefConfig{
+			BaseURL:   getEnv("CROSSREF_BASE_URL", "https://api.crossref.org"),
+			Mailto:    getEnv("CROSSREF_MAILTO", "library-api@example.com"),
+			UserAgent: getEnv("CROSSREF_USER_AGENT", "LibraryAPI/1.0 (mailto:library-api@example.com)"),
+			Timeout:   time.Duration(crTimeoutSec) * time.Second,
 		},
 	}
 
