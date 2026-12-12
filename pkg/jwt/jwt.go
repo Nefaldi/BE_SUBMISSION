@@ -13,9 +13,9 @@ var (
 )
 
 type Claims struct {
-	UserID uint   `json:"user_id"`
+	UserID uint   `json:"pengguna_id"`
 	Email  string `json:"email"`
-	Role   string `json:"role"`
+	Role   string `json:"peran"`
 	jwtv5.RegisteredClaims
 }
 

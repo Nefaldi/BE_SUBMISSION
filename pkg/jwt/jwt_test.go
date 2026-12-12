@@ -10,7 +10,7 @@ import (
 func TestGenerateAndValidateToken(t *testing.T) {
 	mgr := jwtpkg.NewManager("super-secret-test-key", time.Hour)
 
-	token, err := mgr.GenerateToken(42, "alice@example.com", "member")
+	token, err := mgr.GenerateToken(42, "alice@example.com", "anggota")
 	if err != nil {
 		t.Fatalf("GenerateToken returned error: %v", err)
 	}
@@ -20,7 +20,7 @@ func TestGenerateAndValidateToken(t *testing.T) {
 		t.Fatalf("ValidateToken returned error: %v", err)
 	}
 
-	if claims.UserID != 42 || claims.Email != "alice@example.com" || claims.Role != "member" {
+	if claims.UserID != 42 || claims.Email != "alice@example.com" || claims.Role != "anggota" {
 		t.Fatalf("unexpected claims: %+v", claims)
 	}
 }
