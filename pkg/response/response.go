@@ -8,10 +8,10 @@ import (
 )
 
 type Envelope struct {
-	Success bool   `json:"success"`
-	Message string `json:"message,omitempty"`
+	Success bool   `json:"sukses"`
+	Message string `json:"pesan,omitempty"`
 	Data    any    `json:"data,omitempty"`
-	Error   any    `json:"error,omitempty"`
+	Error   any    `json:"kesalahan,omitempty"`
 }
 
 func JSON(w http.ResponseWriter, statusCode int, payload any) {
