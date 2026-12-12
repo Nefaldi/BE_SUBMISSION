@@ -21,22 +21,22 @@ func NewBookHandler(bookService service.BookService) *BookHandler {
 func (h *BookHandler) List(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	filter := repository.BookFilter{
-		Search: q.Get("search"),
+		Search: q.Get("cari"),
 	}
 
-	if rawAuthor := q.Get("author_id"); rawAuthor != "" {
+	if rawAuthor := q.Get("penulis_id"); rawAuthor != "" {
 		parsed, err := strconv.ParseUint(rawAuthor, 10, 64)
 		if err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid author_id query parameter")
+			response.Error(w, http.StatusBadRequest, "invalid penulis_id query parameter")
 			return
 		}
 		filter.AuthorID = uint(parsed)
 	}
 
-	if rawCategory := q.Get("category_id"); rawCategory != "" {
+	if rawCategory := q.Get("kategori_id"); rawCategory != "" {
 		parsed, err := strconv.ParseUint(rawCategory, 10, 64)
 		if err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid category_id query parameter")
+			response.Error(w, http.StatusBadRequest, "invalid kategori_id query parameter")
 			return
 		}
 		filter.CategoryID = uint(parsed)

@@ -15,7 +15,7 @@ func NewHealthHandler() *HealthHandler {
 
 func (h *HealthHandler) Check(w http.ResponseWriter, r *http.Request) {
 	response.Success(w, http.StatusOK, "server is healthy", map[string]any{
-		"status":    "ok",
-		"timestamp": time.Now().UTC().Format(time.RFC3339),
+		"status": "ok",
+		"waktu":  time.Now().UTC().Format(time.RFC3339),
 	})
 }
