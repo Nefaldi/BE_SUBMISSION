@@ -7,9 +7,9 @@ import (
 )
 
 type RegisterRequest struct {
-	Name     string `json:"name"`
+	Name     string `json:"nama"`
 	Email    string `json:"email"`
-	Password string `json:"password"`
+	Password string `json:"kata_sandi"`
 }
 
 func (r *RegisterRequest) Validate() map[string]string {
@@ -19,13 +19,13 @@ func (r *RegisterRequest) Validate() map[string]string {
 	r.Email = strings.TrimSpace(strings.ToLower(r.Email))
 
 	if len(r.Name) < 2 {
-		errs["name"] = "name must be at least 2 characters"
+		errs["nama"] = "nama must be at least 2 characters"
 	}
 	if !strings.Contains(r.Email, "@") || !strings.Contains(r.Email, ".") {
 		errs["email"] = "valid email is required"
 	}
 	if len(r.Password) < 6 {
-		errs["password"] = "password must be at least 6 characters"
+		errs["kata_sandi"] = "kata_sandi must be at least 6 characters"
 	}
 
 	return errs
@@ -33,7 +33,7 @@ func (r *RegisterRequest) Validate() map[string]string {
 
 type LoginRequest struct {
 	Email    string `json:"email"`
-	Password string `json:"password"`
+	Password string `json:"kata_sandi"`
 }
 
 func (r *LoginRequest) Validate() map[string]string {
@@ -45,7 +45,7 @@ func (r *LoginRequest) Validate() map[string]string {
 		errs["email"] = "email is required"
 	}
 	if r.Password == "" {
-		errs["password"] = "password is required"
+		errs["kata_sandi"] = "kata_sandi is required"
 	}
 
 	return errs
@@ -53,5 +53,5 @@ func (r *LoginRequest) Validate() map[string]string {
 
 type AuthResponse struct {
 	Token string      `json:"token"`
-	User  *model.User `json:"user"`
+	User  *model.User `json:"pengguna"`
 }

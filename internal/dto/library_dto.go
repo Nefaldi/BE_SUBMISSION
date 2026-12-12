@@ -7,11 +7,11 @@ import (
 	"library-api/internal/model"
 )
 
-// Author DTOs
+// Author (Penulis) DTOs
 type AuthorRequest struct {
-	Name        string `json:"name"`
-	Bio         string `json:"bio"`
-	Nationality string `json:"nationality"`
+	Name        string `json:"nama"`
+	Bio         string `json:"biografi"`
+	Nationality string `json:"kewarganegaraan"`
 }
 
 func (r *AuthorRequest) Validate() map[string]string {
@@ -22,21 +22,21 @@ func (r *AuthorRequest) Validate() map[string]string {
 	r.Nationality = strings.TrimSpace(r.Nationality)
 
 	if len(r.Name) < 2 {
-		errs["name"] = "name must be at least 2 characters"
+		errs["nama"] = "nama must be at least 2 characters"
 	} else if len(r.Name) > 120 {
-		errs["name"] = "name must be at most 120 characters"
+		errs["nama"] = "nama must be at most 120 characters"
 	}
 	if len(r.Nationality) > 80 {
-		errs["nationality"] = "nationality must be at most 80 characters"
+		errs["kewarganegaraan"] = "kewarganegaraan must be at most 80 characters"
 	}
 
 	return errs
 }
 
-// Category DTOs
+// Category (Kategori) DTOs
 type CategoryRequest struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	Name        string `json:"nama"`
+	Description string `json:"deskripsi"`
 }
 
 func (r *CategoryRequest) Validate() map[string]string {
@@ -46,22 +46,22 @@ func (r *CategoryRequest) Validate() map[string]string {
 	r.Description = strings.TrimSpace(r.Description)
 
 	if len(r.Name) < 2 {
-		errs["name"] = "name must be at least 2 characters"
+		errs["nama"] = "nama must be at least 2 characters"
 	} else if len(r.Name) > 100 {
-		errs["name"] = "name must be at most 100 characters"
+		errs["nama"] = "nama must be at most 100 characters"
 	}
 
 	return errs
 }
 
-// Book DTOs
+// Book (Buku) DTOs
 type BookRequest struct {
-	Title         string `json:"title"`
+	Title         string `json:"judul"`
 	ISBN          string `json:"isbn"`
-	PublishedYear int    `json:"published_year"`
-	Stock         int    `json:"stock"`
-	AuthorID      uint   `json:"author_id"`
-	CategoryID    uint   `json:"category_id"`
+	PublishedYear int    `json:"tahun_terbit"`
+	Stock         int    `json:"stok"`
+	AuthorID      uint   `json:"penulis_id"`
+	CategoryID    uint   `json:"kategori_id"`
 }
 
 func (r *BookRequest) Validate() map[string]string {
@@ -71,9 +71,9 @@ func (r *BookRequest) Validate() map[string]string {
 	r.ISBN = strings.TrimSpace(r.ISBN)
 
 	if len(r.Title) < 1 {
-		errs["title"] = "title is required"
+		errs["judul"] = "judul is required"
 	} else if len(r.Title) > 200 {
-		errs["title"] = "title must be at most 200 characters"
+		errs["judul"] = "judul must be at most 200 characters"
 	}
 	if len(r.ISBN) < 5 {
 		errs["isbn"] = "isbn must be at least 5 characters"
@@ -81,26 +81,26 @@ func (r *BookRequest) Validate() map[string]string {
 		errs["isbn"] = "isbn must be at most 30 characters"
 	}
 	if r.PublishedYear < 0 || r.PublishedYear > time.Now().Year()+1 {
-		errs["published_year"] = "published_year is out of valid range"
+		errs["tahun_terbit"] = "tahun_terbit is out of valid range"
 	}
 	if r.Stock < 0 {
-		errs["stock"] = "stock cannot be negative"
+		errs["stok"] = "stok cannot be negative"
 	}
 	if r.AuthorID == 0 {
-		errs["author_id"] = "author_id is required"
+		errs["penulis_id"] = "penulis_id is required"
 	}
 	if r.CategoryID == 0 {
-		errs["category_id"] = "category_id is required"
+		errs["kategori_id"] = "kategori_id is required"
 	}
 
 	return errs
 }
 
-// Borrowing DTOs
+// Borrowing (Peminjaman) DTOs
 type CreateBorrowingRequest struct {
-	BookID  uint      `json:"book_id"`
-	DueDate time.Time `json:"due_date"`
-	Notes   string    `json:"notes"`
+	BookID  uint      `json:"buku_id"`
+	DueDate time.Time `json:"batas_kembali"`
+	Notes   string    `json:"catatan"`
 }
 
 func (r *CreateBorrowingRequest) Validate() map[string]string {
@@ -109,10 +109,10 @@ func (r *CreateBorrowingRequest) Validate() map[string]string {
 	r.Notes = strings.TrimSpace(r.Notes)
 
 	if r.BookID == 0 {
-		errs["book_id"] = "book_id is required"
+		errs["buku_id"] = "buku_id is required"
 	}
 	if !r.DueDate.IsZero() && !r.DueDate.After(time.Now()) {
-		errs["due_date"] = "due_date must be in the future"
+		errs["batas_kembali"] = "batas_kembali must be in the future"
 	}
 
 	return errs
@@ -120,9 +120,9 @@ func (r *CreateBorrowingRequest) Validate() map[string]string {
 
 type UpdateBorrowingRequest struct {
 	Status     string     `json:"status"`
-	DueDate    *time.Time `json:"due_date"`
-	ReturnedAt *time.Time `json:"returned_at"`
-	Notes      *string    `json:"notes"`
+	DueDate    *time.Time `json:"batas_kembali"`
+	ReturnedAt *time.Time `json:"tanggal_kembali"`
+	Notes      *string    `json:"catatan"`
 }
 
 func (r *UpdateBorrowingRequest) Validate() map[string]string {
@@ -134,7 +134,7 @@ func (r *UpdateBorrowingRequest) Validate() map[string]string {
 		switch r.Status {
 		case model.BorrowStatusBorrowed, model.BorrowStatusReturned, model.BorrowStatusOverdue:
 		default:
-			errs["status"] = "status must be one of: borrowed, returned, overdue"
+			errs["status"] = "status must be one of: dipinjam, dikembalikan, terlambat"
 		}
 	}
 
@@ -143,13 +143,13 @@ func (r *UpdateBorrowingRequest) Validate() map[string]string {
 
 // Open Library Import DTO
 type ImportBookRequest struct {
-	Stock int `json:"stock"`
+	Stock int `json:"stok"`
 }
 
 func (r *ImportBookRequest) Validate() map[string]string {
 	errs := make(map[string]string)
 	if r.Stock < 0 {
-		errs["stock"] = "stock cannot be negative"
+		errs["stok"] = "stok cannot be negative"
 	}
 	return errs
 }
