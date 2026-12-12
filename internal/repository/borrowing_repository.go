@@ -41,7 +41,7 @@ func (r *borrowingRepository) FindAll(ctx context.Context) ([]model.Borrowing, e
 func (r *borrowingRepository) FindByUserID(ctx context.Context, userID uint) ([]model.Borrowing, error) {
 	var borrowings []model.Borrowing
 	err := r.preload(r.db.WithContext(ctx)).
-		Where("user_id = ?", userID).
+		Where("pengguna_id = ?", userID).
 		Order("id DESC").
 		Find(&borrowings).Error
 	if err != nil {
@@ -66,8 +66,8 @@ func (r *borrowingRepository) Create(ctx context.Context, borrowing *model.Borro
 		}
 
 		res := tx.Model(&model.Book{}).
-			Where("id = ? AND stock > 0", borrowing.BookID).
-			Update("stock", gorm.Expr("stock - 1"))
+			Where("id = ? AND stok > 0", borrowing.BookID).
+			Update("stok", gorm.Expr("stok - 1"))
 		if res.Error != nil {
 			return translateError(res.Error)
 		}
@@ -88,14 +88,14 @@ func (r *borrowingRepository) Update(ctx context.Context, borrowing *model.Borro
 		if stockDelta > 0 {
 			if err := tx.Model(&model.Book{}).
 				Where("id = ?", borrowing.BookID).
-				Update("stock", gorm.Expr("stock + ?", stockDelta)).Error; err != nil {
+				Update("stok", gorm.Expr("stok + ?", stockDelta)).Error; err != nil {
 				return translateError(err)
 			}
 		} else if stockDelta < 0 {
 			need := -stockDelta
 			res := tx.Model(&model.Book{}).
-				Where("id = ? AND stock >= ?", borrowing.BookID, need).
-				Update("stock", gorm.Expr("stock - ?", need))
+				Where("id = ? AND stok >= ?", borrowing.BookID, need).
+				Update("stok", gorm.Expr("stok - ?", need))
 			if res.Error != nil {
 				return translateError(res.Error)
 			}
@@ -125,7 +125,7 @@ func (r *borrowingRepository) Delete(ctx context.Context, id uint, restoreStock 
 		if restoreStock {
 			if err := tx.Model(&model.Book{}).
 				Where("id = ?", bookID).
-				Update("stock", gorm.Expr("stock + 1")).Error; err != nil {
+				Update("stok", gorm.Expr("stok + 1")).Error; err != nil {
 				return translateError(err)
 			}
 		}

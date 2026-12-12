@@ -27,7 +27,7 @@ func NewCategoryRepository(db *gorm.DB) CategoryRepository {
 
 func (r *categoryRepository) FindAll(ctx context.Context) ([]model.Category, error) {
 	var categories []model.Category
-	if err := r.db.WithContext(ctx).Order("name ASC").Find(&categories).Error; err != nil {
+	if err := r.db.WithContext(ctx).Order("nama ASC").Find(&categories).Error; err != nil {
 		return nil, translateError(err)
 	}
 	return categories, nil
@@ -43,7 +43,7 @@ func (r *categoryRepository) FindByID(ctx context.Context, id uint) (*model.Cate
 
 func (r *categoryRepository) FindByName(ctx context.Context, name string) (*model.Category, error) {
 	var category model.Category
-	if err := r.db.WithContext(ctx).Where("LOWER(name) = LOWER(?)", name).First(&category).Error; err != nil {
+	if err := r.db.WithContext(ctx).Where("LOWER(nama) = LOWER(?)", name).First(&category).Error; err != nil {
 		return nil, translateError(err)
 	}
 	return &category, nil

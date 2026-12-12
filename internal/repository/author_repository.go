@@ -43,7 +43,7 @@ func (r *authorRepository) FindByID(ctx context.Context, id uint) (*model.Author
 
 func (r *authorRepository) FindByName(ctx context.Context, name string) (*model.Author, error) {
 	var author model.Author
-	if err := r.db.WithContext(ctx).Where("LOWER(name) = LOWER(?)", name).First(&author).Error; err != nil {
+	if err := r.db.WithContext(ctx).Where("LOWER(nama) = LOWER(?)", name).First(&author).Error; err != nil {
 		return nil, translateError(err)
 	}
 	return &author, nil

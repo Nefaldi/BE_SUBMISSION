@@ -37,13 +37,13 @@ func (r *bookRepository) FindAll(ctx context.Context, filter BookFilter) ([]mode
 
 	if search := strings.TrimSpace(filter.Search); search != "" {
 		like := "%" + strings.ToLower(search) + "%"
-		q = q.Where("LOWER(title) LIKE ? OR LOWER(isbn) LIKE ?", like, like)
+		q = q.Where("LOWER(judul) LIKE ? OR LOWER(isbn) LIKE ?", like, like)
 	}
 	if filter.AuthorID > 0 {
-		q = q.Where("author_id = ?", filter.AuthorID)
+		q = q.Where("penulis_id = ?", filter.AuthorID)
 	}
 	if filter.CategoryID > 0 {
-		q = q.Where("category_id = ?", filter.CategoryID)
+		q = q.Where("kategori_id = ?", filter.CategoryID)
 	}
 
 	var books []model.Book
