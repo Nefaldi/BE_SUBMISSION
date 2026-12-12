@@ -24,33 +24,33 @@ type Client interface {
 
 type SearchResult struct {
 	Total int          `json:"total"`
-	Page  int          `json:"page"`
-	Limit int          `json:"limit"`
-	Books []SearchItem `json:"books"`
+	Page  int          `json:"halaman"`
+	Limit int          `json:"batas"`
+	Books []SearchItem `json:"daftar_buku"`
 }
 
 type SearchItem struct {
-	Key              string   `json:"key"`
-	Title            string   `json:"title"`
-	Authors          []string `json:"authors"`
-	FirstPublishYear int      `json:"first_publish_year,omitempty"`
-	ISBNs            []string `json:"isbns,omitempty"`
-	Subjects         []string `json:"subjects,omitempty"`
-	CoverURL         string   `json:"cover_url,omitempty"`
+	Key              string   `json:"kunci"`
+	Title            string   `json:"judul"`
+	Authors          []string `json:"penulis"`
+	FirstPublishYear int      `json:"tahun_terbit_pertama,omitempty"`
+	ISBNs            []string `json:"isbn,omitempty"`
+	Subjects         []string `json:"subjek,omitempty"`
+	CoverURL         string   `json:"url_sampul,omitempty"`
 }
 
 type BookDetail struct {
-	Key           string   `json:"key"`
+	Key           string   `json:"kunci"`
 	ISBN          string   `json:"isbn"`
-	Title         string   `json:"title"`
-	Subtitle      string   `json:"subtitle,omitempty"`
-	Authors       []string `json:"authors"`
-	Publishers    []string `json:"publishers,omitempty"`
-	Subjects      []string `json:"subjects,omitempty"`
-	PublishDate   string   `json:"publish_date,omitempty"`
-	NumberOfPages int      `json:"number_of_pages,omitempty"`
-	CoverURL      string   `json:"cover_url,omitempty"`
-	InfoURL       string   `json:"info_url,omitempty"`
+	Title         string   `json:"judul"`
+	Subtitle      string   `json:"subjudul,omitempty"`
+	Authors       []string `json:"penulis"`
+	Publishers    []string `json:"penerbit,omitempty"`
+	Subjects      []string `json:"subjek,omitempty"`
+	PublishDate   string   `json:"tanggal_terbit,omitempty"`
+	NumberOfPages int      `json:"jumlah_halaman,omitempty"`
+	CoverURL      string   `json:"url_sampul,omitempty"`
+	InfoURL       string   `json:"url_info,omitempty"`
 }
 
 type httpClient struct {
