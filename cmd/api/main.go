@@ -15,6 +15,7 @@ import (
 	"library-api/internal/repository"
 	"library-api/internal/router"
 	"library-api/internal/service"
+	"library-api/pkg/crossref"
 	jwtpkg "library-api/pkg/jwt"
 	"library-api/pkg/openlibrary"
 )
@@ -43,6 +44,12 @@ func main() {
 		cfg.OpenLibrary.UserAgent,
 		cfg.OpenLibrary.Timeout,
 	)
+	crClient := crossref.NewClient(
+		cfg.Crossref.BaseURL,
+		cfg.Crossref.Mailto,
+		cfg.Crossref.UserAgent,
+		cfg.Crossref.Timeout,
+	)
 
 	// Repositories
 	userRepo := repository.NewUserRepository(db)
@@ -58,6 +65,7 @@ func main() {
 	bookService := service.NewBookService(bookRepo, authorRepo, categoryRepo)
 	borrowingService := service.NewBorrowingService(borrowingRepo, bookRepo)
 	openLibraryService := service.NewOpenLibraryService(olClient, bookRepo, authorRepo, categoryRepo)
+	crossrefService := service.NewCrossrefService(crClient, bookRepo, authorRepo, categoryRepo)
 
 	// Handlers
 	handlers := router.Handlers{
@@ -68,6 +76,7 @@ func main() {
 		Book:        handler.NewBookHandler(bookService),
 		Borrowing:   handler.NewBorrowingHandler(borrowingService),
 		OpenLibrary: handler.NewOpenLibraryHandler(openLibraryService),
+		Crossref:    handler.NewCrossrefHandler(crossrefService),
 	}
 
 	srv := &http.Server{
