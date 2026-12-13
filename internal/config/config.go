@@ -100,6 +100,13 @@ func (d DBConfig) DSN() string {
 	)
 }
 
+func (d DBConfig) RootDSN() string {
+	return fmt.Sprintf(
+		"%s:%s@tcp(%s:%s)/?charset=utf8mb4&parseTime=True&loc=Local",
+		d.User, d.Password, d.Host, d.Port,
+	)
+}
+
 func getEnv(key, fallback string) string {
 	if val, ok := os.LookupEnv(key); ok {
 		return val
