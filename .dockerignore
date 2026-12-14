@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.example
+bin/
+bruno/
+docs/
+migrations/
+README.md
+Makefile
+Dockerfile
+docker-compose.yml
+.dockerignore
+*.out
+*.test
+coverage.html
