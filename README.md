@@ -9,6 +9,7 @@ Backend REST API Perpustakaan lengkap menggunakan **Golang**, **Chi v5**, **MySQ
 - **Database**: MySQL (`gorm.io/gorm` + `gorm.io/driver/mysql`)
 - **Authentication**: JWT (`github.com/golang-jwt/jwt/v5`) + `bcrypt`
 - **Public API**: Open Library API (`https://openlibrary.org`) & Crossref API (`https://api.crossref.org`)
+- **Container**: Docker & Docker Compose (`Dockerfile`, `docker-compose.yml`)
 - **Testing**: `go test`, **Bruno** (`bruno/`), serta Postman / Hoppscotch (`docs/postman_collection.json`)
 
 ## Fitur Utama
@@ -56,13 +57,22 @@ JWT_SECRET=ganti-dengan-secret-panjang-dan-acak
 
 ### 3. Jalankan Server
 
+**Opsi A — Lokal (langsung pakai Go & MySQL lokal):**
 ```bash
 go run ./cmd/api
 # atau
 make run
 ```
 
-Server berjalan di `http://localhost:8080`.
+**Opsi B — Pakai Docker Compose (otomatis jalankan API Go + MySQL 8.0):**
+```bash
+docker compose up --build -d
+# atau
+make docker-up
+```
+- API berjalan di `http://localhost:8080`
+- MySQL container dapat diakses dari host di port `3307` (`mysql -h 127.0.0.1 -P 3307 -u root -prootpassword perpustakaan_db`) agar tidak bentrok dengan MySQL lokal di port `3306`.
+- Lihat log: `docker compose logs -f api` (`make docker-logs`), hentikan: `docker compose down` (`make docker-down`).
 
 ### 4. Jalankan Unit & Integration Test
 
