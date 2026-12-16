@@ -1,4 +1,4 @@
-.PHONY: run build test vet tidy migrate-sql docker-up docker-down docker-logs docker-reset
+.PHONY: run build test vet tidy migrate-sql seed docker-up docker-down docker-logs docker-reset
 
 run:
 	go run ./cmd/api
@@ -17,6 +17,9 @@ tidy:
 
 migrate-sql:
 	mysql -u root -p < migrations/001_init.sql
+
+seed:
+	mysql -u root -p < migrations/002_seed.sql
 
 docker-up:
 	docker compose up --build -d
