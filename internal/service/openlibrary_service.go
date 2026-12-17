@@ -48,14 +48,7 @@ func (s *openLibraryService) SearchBooks(ctx context.Context, query string, limi
 		return nil, fmt.Errorf("%w: query parameter 'q' is required", ErrInvalidInput)
 	}
 
-	if limit <= 0 {
-		limit = 10
-	} else if limit > 50 {
-		limit = 50
-	}
-	if page <= 0 {
-		page = 1
-	}
+	limit, page = normalizePagination(limit, page)
 
 	res, err := s.client.SearchBooks(ctx, query, limit, page)
 	if err != nil {
@@ -88,91 +81,25 @@ func (s *openLibraryService) ImportBookByISBN(ctx context.Context, isbn string, 
 		return nil, err
 	}
 
-	existing, err := s.bookRepo.FindByISBN(ctx, detail.ISBN)
-	if err != nil && !errors.Is(err, repository.ErrNotFound) {
-		return nil, fmt.Errorf("check existing book: %w", err)
-	}
-	if existing != nil {
-		return nil, fmt.Errorf("%w: book with ISBN %s already exists", ErrConflict, detail.ISBN)
+	authorName := ""
+	if len(detail.Authors) > 0 {
+		authorName = detail.Authors[0]
 	}
 
-	authorName := "Penulis Tidak Diketahui"
-	if len(detail.Authors) > 0 && strings.TrimSpace(detail.Authors[0]) != "" {
-		authorName = truncate(strings.TrimSpace(detail.Authors[0]), 120)
-	}
-	author, err := s.findOrCreateAuthor(ctx, authorName)
-	if err != nil {
-		return nil, err
+	categoryName := ""
+	if len(detail.Subjects) > 0 {
+		categoryName = detail.Subjects[0]
 	}
 
-	categoryName := "Umum"
-	if len(detail.Subjects) > 0 && strings.TrimSpace(detail.Subjects[0]) != "" {
-		categoryName = truncate(strings.TrimSpace(detail.Subjects[0]), 100)
-	}
-	category, err := s.findOrCreateCategory(ctx, categoryName)
-	if err != nil {
-		return nil, err
-	}
-
-	if stock <= 0 {
-		stock = 1
-	}
-
-	book := &model.Book{
-		Title:         truncate(strings.TrimSpace(detail.Title), 200),
-		ISBN:          truncate(detail.ISBN, 30),
+	return importExternalBook(ctx, s.bookRepo, s.authorRepo, s.categoryRepo, externalBookInput{
+		Title:         detail.Title,
+		ISBN:          detail.ISBN,
 		PublishedYear: parseYear(detail.PublishDate),
 		Stock:         stock,
-		AuthorID:      author.ID,
-		CategoryID:    category.ID,
-	}
-
-	if err := s.bookRepo.Create(ctx, book); err != nil {
-		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: book with ISBN %s already exists", ErrConflict, detail.ISBN)
-		}
-		return nil, fmt.Errorf("save imported book: %w", err)
-	}
-
-	return book, nil
-}
-
-func (s *openLibraryService) findOrCreateAuthor(ctx context.Context, name string) (*model.Author, error) {
-	author, err := s.authorRepo.FindByName(ctx, name)
-	if err == nil {
-		return author, nil
-	}
-	if !errors.Is(err, repository.ErrNotFound) {
-		return nil, fmt.Errorf("find author: %w", err)
-	}
-
-	author = &model.Author{Name: name}
-	if err := s.authorRepo.Create(ctx, author); err != nil {
-		return nil, fmt.Errorf("create imported author: %w", err)
-	}
-	return author, nil
-}
-
-func (s *openLibraryService) findOrCreateCategory(ctx context.Context, name string) (*model.Category, error) {
-	category, err := s.categoryRepo.FindByName(ctx, name)
-	if err == nil {
-		return category, nil
-	}
-	if !errors.Is(err, repository.ErrNotFound) {
-		return nil, fmt.Errorf("find category: %w", err)
-	}
-
-	category = &model.Category{
-		Name:        name,
-		Description: "Diimpor dari Open Library",
-	}
-	if err := s.categoryRepo.Create(ctx, category); err != nil {
-		if errors.Is(err, repository.ErrDuplicate) {
-			return s.categoryRepo.FindByName(ctx, name)
-		}
-		return nil, fmt.Errorf("create imported category: %w", err)
-	}
-	return category, nil
+		AuthorName:    authorName,
+		CategoryName:  categoryName,
+		CategoryDesc:  "Diimpor dari Open Library",
+	})
 }
 
 func parseYear(raw string) int {
@@ -185,12 +112,4 @@ func parseYear(raw string) int {
 		return 0
 	}
 	return year
-}
-
-func truncate(s string, maxLen int) string {
-	runes := []rune(s)
-	if len(runes) <= maxLen {
-		return s
-	}
-	return string(runes[:maxLen])
 }
