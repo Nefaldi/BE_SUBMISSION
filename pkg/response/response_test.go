@@ -54,7 +54,7 @@ func TestSuccessAndErrorResponses(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &env); err != nil {
 		t.Fatalf("unmarshal validation envelope: %v", err)
 	}
-	if env.Success || env.Message != "validation failed" || env.Error == nil {
+	if env.Success || env.Message != "validasi gagal" || env.Error == nil {
 		t.Fatalf("unexpected validation envelope: %+v", env)
 	}
 }

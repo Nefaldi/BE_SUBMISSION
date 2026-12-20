@@ -38,14 +38,14 @@ func Error(w http.ResponseWriter, statusCode int, message string) {
 func ValidationError(w http.ResponseWriter, fieldErrors map[string]string) {
 	JSON(w, http.StatusUnprocessableEntity, Envelope{
 		Success: false,
-		Message: "validation failed",
+		Message: "validasi gagal",
 		Error:   fieldErrors,
 	})
 }
 
 func DecodeJSON(r *http.Request, dst any) error {
 	if r.Body == nil {
-		return errors.New("request body is empty")
+		return errors.New("body permintaan kosong")
 	}
 
 	decoder := json.NewDecoder(io.LimitReader(r.Body, 1<<20)) // 1 MB limit
@@ -56,7 +56,7 @@ func DecodeJSON(r *http.Request, dst any) error {
 	}
 
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
-		return errors.New("request body must contain a single JSON object")
+		return errors.New("body permintaan harus berisi satu objek JSON")
 	}
 
 	return nil
