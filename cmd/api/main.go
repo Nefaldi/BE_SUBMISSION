@@ -69,7 +69,13 @@ func main() {
 
 	// Handlers
 	handlers := router.Handlers{
-		Health:      handler.NewHealthHandler(),
+		Health: handler.NewHealthHandler(func(ctx context.Context) error {
+			sqlDB, err := db.DB()
+			if err != nil {
+				return err
+			}
+			return sqlDB.PingContext(ctx)
+		}),
 		Auth:        handler.NewAuthHandler(authService),
 		Author:      handler.NewAuthorHandler(authorService),
 		Category:    handler.NewCategoryHandler(categoryService),
