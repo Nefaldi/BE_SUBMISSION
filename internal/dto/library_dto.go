@@ -22,12 +22,12 @@ func (r *AuthorRequest) Validate() map[string]string {
 	r.Nationality = strings.TrimSpace(r.Nationality)
 
 	if len(r.Name) < 2 {
-		errs["nama"] = "nama must be at least 2 characters"
+		errs["nama"] = "nama minimal 2 karakter"
 	} else if len(r.Name) > 120 {
-		errs["nama"] = "nama must be at most 120 characters"
+		errs["nama"] = "nama maksimal 120 karakter"
 	}
 	if len(r.Nationality) > 80 {
-		errs["kewarganegaraan"] = "kewarganegaraan must be at most 80 characters"
+		errs["kewarganegaraan"] = "kewarganegaraan maksimal 80 karakter"
 	}
 
 	return errs
@@ -46,9 +46,9 @@ func (r *CategoryRequest) Validate() map[string]string {
 	r.Description = strings.TrimSpace(r.Description)
 
 	if len(r.Name) < 2 {
-		errs["nama"] = "nama must be at least 2 characters"
+		errs["nama"] = "nama minimal 2 karakter"
 	} else if len(r.Name) > 100 {
-		errs["nama"] = "nama must be at most 100 characters"
+		errs["nama"] = "nama maksimal 100 karakter"
 	}
 
 	return errs
@@ -71,26 +71,26 @@ func (r *BookRequest) Validate() map[string]string {
 	r.ISBN = strings.TrimSpace(r.ISBN)
 
 	if len(r.Title) < 1 {
-		errs["judul"] = "judul is required"
+		errs["judul"] = "judul wajib diisi"
 	} else if len(r.Title) > 200 {
-		errs["judul"] = "judul must be at most 200 characters"
+		errs["judul"] = "judul maksimal 200 karakter"
 	}
 	if len(r.ISBN) < 5 {
-		errs["isbn"] = "isbn must be at least 5 characters"
+		errs["isbn"] = "isbn minimal 5 karakter"
 	} else if len(r.ISBN) > 30 {
-		errs["isbn"] = "isbn must be at most 30 characters"
+		errs["isbn"] = "isbn maksimal 30 karakter"
 	}
 	if r.PublishedYear < 0 || r.PublishedYear > time.Now().Year()+1 {
-		errs["tahun_terbit"] = "tahun_terbit is out of valid range"
+		errs["tahun_terbit"] = "tahun_terbit berada di luar rentang yang valid"
 	}
 	if r.Stock < 0 {
-		errs["stok"] = "stok cannot be negative"
+		errs["stok"] = "stok tidak boleh negatif"
 	}
 	if r.AuthorID == 0 {
-		errs["penulis_id"] = "penulis_id is required"
+		errs["penulis_id"] = "penulis_id wajib diisi"
 	}
 	if r.CategoryID == 0 {
-		errs["kategori_id"] = "kategori_id is required"
+		errs["kategori_id"] = "kategori_id wajib diisi"
 	}
 
 	return errs
@@ -109,10 +109,10 @@ func (r *CreateBorrowingRequest) Validate() map[string]string {
 	r.Notes = strings.TrimSpace(r.Notes)
 
 	if r.BookID == 0 {
-		errs["buku_id"] = "buku_id is required"
+		errs["buku_id"] = "buku_id wajib diisi"
 	}
 	if !r.DueDate.IsZero() && !r.DueDate.After(time.Now()) {
-		errs["batas_kembali"] = "batas_kembali must be in the future"
+		errs["batas_kembali"] = "batas_kembali harus berada di masa mendatang"
 	}
 
 	return errs
@@ -134,7 +134,7 @@ func (r *UpdateBorrowingRequest) Validate() map[string]string {
 		switch r.Status {
 		case model.BorrowStatusBorrowed, model.BorrowStatusReturned, model.BorrowStatusOverdue:
 		default:
-			errs["status"] = "status must be one of: dipinjam, dikembalikan, terlambat"
+			errs["status"] = "status harus salah satu dari: dipinjam, dikembalikan, terlambat"
 		}
 	}
 
@@ -149,7 +149,7 @@ type ImportBookRequest struct {
 func (r *ImportBookRequest) Validate() map[string]string {
 	errs := make(map[string]string)
 	if r.Stock < 0 {
-		errs["stok"] = "stok cannot be negative"
+		errs["stok"] = "stok tidak boleh negatif"
 	}
 	return errs
 }

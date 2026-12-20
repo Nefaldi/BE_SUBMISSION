@@ -19,13 +19,13 @@ func (r *RegisterRequest) Validate() map[string]string {
 	r.Email = strings.TrimSpace(strings.ToLower(r.Email))
 
 	if len(r.Name) < 2 {
-		errs["nama"] = "nama must be at least 2 characters"
+		errs["nama"] = "nama minimal 2 karakter"
 	}
 	if !strings.Contains(r.Email, "@") || !strings.Contains(r.Email, ".") {
-		errs["email"] = "valid email is required"
+		errs["email"] = "email tidak valid"
 	}
 	if len(r.Password) < 6 {
-		errs["kata_sandi"] = "kata_sandi must be at least 6 characters"
+		errs["kata_sandi"] = "kata_sandi minimal 6 karakter"
 	}
 
 	return errs
@@ -42,10 +42,10 @@ func (r *LoginRequest) Validate() map[string]string {
 	r.Email = strings.TrimSpace(strings.ToLower(r.Email))
 
 	if r.Email == "" {
-		errs["email"] = "email is required"
+		errs["email"] = "email wajib diisi"
 	}
 	if r.Password == "" {
-		errs["kata_sandi"] = "kata_sandi is required"
+		errs["kata_sandi"] = "kata_sandi wajib diisi"
 	}
 
 	return errs
