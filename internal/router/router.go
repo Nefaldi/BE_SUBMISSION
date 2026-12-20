@@ -45,10 +45,10 @@ func New(h Handlers, jwtManager *jwtpkg.Manager) http.Handler {
 
 	// Custom JSON 404 / 405 handlers
 	r.NotFound(func(w http.ResponseWriter, r *http.Request) {
-		response.Error(w, http.StatusNotFound, "endpoint not found")
+		response.Error(w, http.StatusNotFound, "endpoint tidak ditemukan")
 	})
 	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
-		response.Error(w, http.StatusMethodNotAllowed, "method not allowed")
+		response.Error(w, http.StatusMethodNotAllowed, "metode HTTP tidak diizinkan")
 	})
 
 	// Health check
