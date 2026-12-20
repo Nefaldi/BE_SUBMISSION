@@ -57,13 +57,13 @@ func (s *borrowingService) GetByID(ctx context.Context, id, userID uint, role st
 	borrowing, err := s.borrowingRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: borrowing record not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: data peminjaman tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("get borrowing: %w", err)
 	}
 
 	if role != model.RoleAdmin && borrowing.UserID != userID {
-		return nil, fmt.Errorf("%w: you can only access your own borrowing records", ErrForbidden)
+		return nil, fmt.Errorf("%w: Anda hanya dapat mengakses data peminjaman milik sendiri", ErrForbidden)
 	}
 
 	return borrowing, nil
@@ -88,7 +88,7 @@ func (s *borrowingService) Create(ctx context.Context, userID uint, req dto.Crea
 	if err := s.borrowingRepo.Create(ctx, borrowing); err != nil {
 		switch {
 		case errors.Is(err, repository.ErrNotFound):
-			return nil, fmt.Errorf("%w: book not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: buku tidak ditemukan", ErrNotFound)
 		case errors.Is(err, repository.ErrOutOfStock):
 			return nil, ErrOutOfStock
 		default:
@@ -103,13 +103,13 @@ func (s *borrowingService) Update(ctx context.Context, id, userID uint, role str
 	borrowing, err := s.borrowingRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: borrowing record not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: data peminjaman tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("find borrowing: %w", err)
 	}
 
 	if role != model.RoleAdmin && borrowing.UserID != userID {
-		return nil, fmt.Errorf("%w: you can only update your own borrowing records", ErrForbidden)
+		return nil, fmt.Errorf("%w: Anda hanya dapat memperbarui data peminjaman milik sendiri", ErrForbidden)
 	}
 
 	wasReturned := borrowing.Status == model.BorrowStatusReturned
@@ -154,19 +154,19 @@ func (s *borrowingService) Delete(ctx context.Context, id, userID uint, role str
 	borrowing, err := s.borrowingRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: borrowing record not found", ErrNotFound)
+			return fmt.Errorf("%w: data peminjaman tidak ditemukan", ErrNotFound)
 		}
 		return fmt.Errorf("find borrowing: %w", err)
 	}
 
 	if role != model.RoleAdmin && borrowing.UserID != userID {
-		return fmt.Errorf("%w: you can only delete your own borrowing records", ErrForbidden)
+		return fmt.Errorf("%w: Anda hanya dapat menghapus data peminjaman milik sendiri", ErrForbidden)
 	}
 
 	restoreStock := borrowing.Status != model.BorrowStatusReturned
 	if err := s.borrowingRepo.Delete(ctx, id, restoreStock, borrowing.BookID); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: borrowing record not found", ErrNotFound)
+			return fmt.Errorf("%w: data peminjaman tidak ditemukan", ErrNotFound)
 		}
 		return fmt.Errorf("delete borrowing: %w", err)
 	}

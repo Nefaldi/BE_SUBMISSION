@@ -41,7 +41,7 @@ func NewCrossrefService(
 func (s *crossrefService) SearchWorks(ctx context.Context, query, workType string, limit, page int) (*crossref.SearchResult, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
-		return nil, fmt.Errorf("%w: query parameter 'q' is required", ErrInvalidInput)
+		return nil, fmt.Errorf("%w: parameter query 'q' wajib diisi", ErrInvalidInput)
 	}
 
 	limit, page = normalizePagination(limit, page)
@@ -57,13 +57,13 @@ func (s *crossrefService) SearchWorks(ctx context.Context, query, workType strin
 func (s *crossrefService) GetWorkByDOI(ctx context.Context, doi string) (*crossref.WorkDetail, error) {
 	doi = strings.TrimSpace(doi)
 	if doi == "" {
-		return nil, fmt.Errorf("%w: doi is required", ErrInvalidInput)
+		return nil, fmt.Errorf("%w: doi wajib diisi", ErrInvalidInput)
 	}
 
 	detail, err := s.client.GetWorkByDOI(ctx, doi)
 	if err != nil {
 		if errors.Is(err, crossref.ErrWorkNotFound) {
-			return nil, fmt.Errorf("%w: work not found in Crossref", ErrNotFound)
+			return nil, fmt.Errorf("%w: karya tidak ditemukan di Crossref", ErrNotFound)
 		}
 		return nil, fmt.Errorf("%w: %v", ErrExternalAPI, err)
 	}

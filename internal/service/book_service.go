@@ -48,7 +48,7 @@ func (s *bookService) GetByID(ctx context.Context, id uint) (*model.Book, error)
 	book, err := s.bookRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: book not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: buku tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("get book: %w", err)
 	}
@@ -71,7 +71,7 @@ func (s *bookService) Create(ctx context.Context, req dto.BookRequest) (*model.B
 
 	if err := s.bookRepo.Create(ctx, book); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: book with this ISBN already exists", ErrConflict)
+			return nil, fmt.Errorf("%w: buku dengan ISBN tersebut sudah terdaftar", ErrConflict)
 		}
 		return nil, fmt.Errorf("create book: %w", err)
 	}
@@ -82,7 +82,7 @@ func (s *bookService) Update(ctx context.Context, id uint, req dto.BookRequest) 
 	book, err := s.bookRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: book not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: buku tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("find book: %w", err)
 	}
@@ -100,7 +100,7 @@ func (s *bookService) Update(ctx context.Context, id uint, req dto.BookRequest) 
 
 	if err := s.bookRepo.Update(ctx, book); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: book with this ISBN already exists", ErrConflict)
+			return nil, fmt.Errorf("%w: buku dengan ISBN tersebut sudah terdaftar", ErrConflict)
 		}
 		return nil, fmt.Errorf("update book: %w", err)
 	}
@@ -111,9 +111,9 @@ func (s *bookService) Delete(ctx context.Context, id uint) error {
 	if err := s.bookRepo.Delete(ctx, id); err != nil {
 		switch {
 		case errors.Is(err, repository.ErrNotFound):
-			return fmt.Errorf("%w: book not found", ErrNotFound)
+			return fmt.Errorf("%w: buku tidak ditemukan", ErrNotFound)
 		case errors.Is(err, repository.ErrForeignKeyConflict):
-			return fmt.Errorf("%w: cannot delete book that has borrowing records", ErrConflict)
+			return fmt.Errorf("%w: tidak dapat menghapus buku yang masih memiliki riwayat peminjaman", ErrConflict)
 		default:
 			return fmt.Errorf("delete book: %w", err)
 		}
@@ -124,14 +124,14 @@ func (s *bookService) Delete(ctx context.Context, id uint) error {
 func (s *bookService) verifyRelations(ctx context.Context, authorID, categoryID uint) error {
 	if _, err := s.authorRepo.FindByID(ctx, authorID); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: penulis_id %d does not exist", ErrInvalidInput, authorID)
+			return fmt.Errorf("%w: penulis_id %d tidak ditemukan", ErrInvalidInput, authorID)
 		}
 		return fmt.Errorf("verify author: %w", err)
 	}
 
 	if _, err := s.categoryRepo.FindByID(ctx, categoryID); err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return fmt.Errorf("%w: kategori_id %d does not exist", ErrInvalidInput, categoryID)
+			return fmt.Errorf("%w: kategori_id %d tidak ditemukan", ErrInvalidInput, categoryID)
 		}
 		return fmt.Errorf("verify category: %w", err)
 	}

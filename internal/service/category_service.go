@@ -38,7 +38,7 @@ func (s *categoryService) GetByID(ctx context.Context, id uint) (*model.Category
 	category, err := s.categoryRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: category not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: kategori tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("get category: %w", err)
 	}
@@ -53,7 +53,7 @@ func (s *categoryService) Create(ctx context.Context, req dto.CategoryRequest) (
 
 	if err := s.categoryRepo.Create(ctx, category); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: category name already exists", ErrConflict)
+			return nil, fmt.Errorf("%w: nama kategori sudah digunakan", ErrConflict)
 		}
 		return nil, fmt.Errorf("create category: %w", err)
 	}
@@ -64,7 +64,7 @@ func (s *categoryService) Update(ctx context.Context, id uint, req dto.CategoryR
 	category, err := s.categoryRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: category not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: kategori tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("find category: %w", err)
 	}
@@ -74,7 +74,7 @@ func (s *categoryService) Update(ctx context.Context, id uint, req dto.CategoryR
 
 	if err := s.categoryRepo.Update(ctx, category); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: category name already exists", ErrConflict)
+			return nil, fmt.Errorf("%w: nama kategori sudah digunakan", ErrConflict)
 		}
 		return nil, fmt.Errorf("update category: %w", err)
 	}
@@ -85,9 +85,9 @@ func (s *categoryService) Delete(ctx context.Context, id uint) error {
 	if err := s.categoryRepo.Delete(ctx, id); err != nil {
 		switch {
 		case errors.Is(err, repository.ErrNotFound):
-			return fmt.Errorf("%w: category not found", ErrNotFound)
+			return fmt.Errorf("%w: kategori tidak ditemukan", ErrNotFound)
 		case errors.Is(err, repository.ErrForeignKeyConflict):
-			return fmt.Errorf("%w: cannot delete category that still has books", ErrConflict)
+			return fmt.Errorf("%w: tidak dapat menghapus kategori yang masih memiliki buku", ErrConflict)
 		default:
 			return fmt.Errorf("delete category: %w", err)
 		}

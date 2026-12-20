@@ -45,7 +45,7 @@ func NewOpenLibraryService(
 func (s *openLibraryService) SearchBooks(ctx context.Context, query string, limit, page int) (*openlibrary.SearchResult, error) {
 	query = strings.TrimSpace(query)
 	if query == "" {
-		return nil, fmt.Errorf("%w: query parameter 'q' is required", ErrInvalidInput)
+		return nil, fmt.Errorf("%w: parameter query 'q' wajib diisi", ErrInvalidInput)
 	}
 
 	limit, page = normalizePagination(limit, page)
@@ -61,13 +61,13 @@ func (s *openLibraryService) SearchBooks(ctx context.Context, query string, limi
 func (s *openLibraryService) GetBookByISBN(ctx context.Context, isbn string) (*openlibrary.BookDetail, error) {
 	isbn = strings.TrimSpace(isbn)
 	if isbn == "" {
-		return nil, fmt.Errorf("%w: isbn is required", ErrInvalidInput)
+		return nil, fmt.Errorf("%w: isbn wajib diisi", ErrInvalidInput)
 	}
 
 	detail, err := s.client.GetBookByISBN(ctx, isbn)
 	if err != nil {
 		if errors.Is(err, openlibrary.ErrBookNotFound) {
-			return nil, fmt.Errorf("%w: book not found in Open Library", ErrNotFound)
+			return nil, fmt.Errorf("%w: buku tidak ditemukan di Open Library", ErrNotFound)
 		}
 		return nil, fmt.Errorf("%w: %v", ErrExternalAPI, err)
 	}

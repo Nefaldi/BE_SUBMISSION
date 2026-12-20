@@ -44,7 +44,7 @@ func importExternalBook(
 		return nil, fmt.Errorf("check existing book: %w", err)
 	}
 	if existing != nil {
-		return nil, fmt.Errorf("%w: book with identifier %s already exists", ErrConflict, in.ISBN)
+		return nil, fmt.Errorf("%w: buku dengan pengenal %s sudah ada", ErrConflict, in.ISBN)
 	}
 
 	authorName := truncate(strings.TrimSpace(in.AuthorName), 120)
@@ -81,7 +81,7 @@ func importExternalBook(
 
 	if err := bookRepo.Create(ctx, book); err != nil {
 		if errors.Is(err, repository.ErrDuplicate) {
-			return nil, fmt.Errorf("%w: book with identifier %s already exists", ErrConflict, in.ISBN)
+			return nil, fmt.Errorf("%w: buku dengan pengenal %s sudah ada", ErrConflict, in.ISBN)
 		}
 		return nil, fmt.Errorf("save imported book: %w", err)
 	}

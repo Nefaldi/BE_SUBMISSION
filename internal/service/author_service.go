@@ -38,7 +38,7 @@ func (s *authorService) GetByID(ctx context.Context, id uint) (*model.Author, er
 	author, err := s.authorRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: author not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: penulis tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("get author: %w", err)
 	}
@@ -62,7 +62,7 @@ func (s *authorService) Update(ctx context.Context, id uint, req dto.AuthorReque
 	author, err := s.authorRepo.FindByID(ctx, id)
 	if err != nil {
 		if errors.Is(err, repository.ErrNotFound) {
-			return nil, fmt.Errorf("%w: author not found", ErrNotFound)
+			return nil, fmt.Errorf("%w: penulis tidak ditemukan", ErrNotFound)
 		}
 		return nil, fmt.Errorf("find author: %w", err)
 	}
@@ -81,9 +81,9 @@ func (s *authorService) Delete(ctx context.Context, id uint) error {
 	if err := s.authorRepo.Delete(ctx, id); err != nil {
 		switch {
 		case errors.Is(err, repository.ErrNotFound):
-			return fmt.Errorf("%w: author not found", ErrNotFound)
+			return fmt.Errorf("%w: penulis tidak ditemukan", ErrNotFound)
 		case errors.Is(err, repository.ErrForeignKeyConflict):
-			return fmt.Errorf("%w: cannot delete author that still has books", ErrConflict)
+			return fmt.Errorf("%w: tidak dapat menghapus penulis yang masih memiliki buku", ErrConflict)
 		default:
 			return fmt.Errorf("delete author: %w", err)
 		}
