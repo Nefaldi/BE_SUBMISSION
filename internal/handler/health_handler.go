@@ -32,7 +32,7 @@ func (h *HealthHandler) Check(w http.ResponseWriter, r *http.Request) {
 		if err := h.pingDB(ctx); err != nil {
 			response.JSON(w, http.StatusServiceUnavailable, response.Envelope{
 				Success: false,
-				Message: "database unavailable",
+				Message: "database tidak tersedia",
 				Data: map[string]any{
 					"status":   "degraded",
 					"database": "down",
@@ -42,7 +42,7 @@ func (h *HealthHandler) Check(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		response.Success(w, http.StatusOK, "server is healthy", map[string]any{
+		response.Success(w, http.StatusOK, "server berjalan normal", map[string]any{
 			"status":   "ok",
 			"database": "ok",
 			"waktu":    now,
@@ -50,7 +50,7 @@ func (h *HealthHandler) Check(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response.Success(w, http.StatusOK, "server is healthy", map[string]any{
+	response.Success(w, http.StatusOK, "server berjalan normal", map[string]any{
 		"status": "ok",
 		"waktu":  now,
 	})

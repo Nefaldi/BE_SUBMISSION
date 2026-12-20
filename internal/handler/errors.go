@@ -23,7 +23,7 @@ func handleServiceError(w http.ResponseWriter, err error, fallbackMsg string) {
 		errors.Is(err, service.ErrOutOfStock):
 		response.Error(w, http.StatusConflict, err.Error())
 	case errors.Is(err, service.ErrExternalAPI):
-		response.Error(w, http.StatusBadGateway, "external service unavailable")
+		response.Error(w, http.StatusBadGateway, "layanan eksternal tidak tersedia")
 	default:
 		response.Error(w, http.StatusInternalServerError, fallbackMsg)
 	}

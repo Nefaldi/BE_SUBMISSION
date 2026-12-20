@@ -20,23 +20,23 @@ func NewBorrowingHandler(borrowingService service.BorrowingService) *BorrowingHa
 func (h *BorrowingHandler) List(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
 	borrowings, err := h.borrowingService.List(r.Context(), claims.UserID, claims.Role)
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve borrowings")
+		handleServiceError(w, err, "gagal mengambil daftar peminjaman")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "borrowings retrieved", borrowings)
+	response.Success(w, http.StatusOK, "daftar peminjaman berhasil diambil", borrowings)
 }
 
 func (h *BorrowingHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
@@ -48,23 +48,23 @@ func (h *BorrowingHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	borrowing, err := h.borrowingService.GetByID(r.Context(), id, claims.UserID, claims.Role)
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve borrowing")
+		handleServiceError(w, err, "gagal mengambil detail peminjaman")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "borrowing retrieved", borrowing)
+	response.Success(w, http.StatusOK, "detail peminjaman berhasil diambil", borrowing)
 }
 
 func (h *BorrowingHandler) Create(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
 	var req dto.CreateBorrowingRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -75,17 +75,17 @@ func (h *BorrowingHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	borrowing, err := h.borrowingService.Create(r.Context(), claims.UserID, req)
 	if err != nil {
-		handleServiceError(w, err, "failed to create borrowing")
+		handleServiceError(w, err, "gagal membuat peminjaman")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "book borrowed successfully", borrowing)
+	response.Success(w, http.StatusCreated, "buku berhasil dipinjam", borrowing)
 }
 
 func (h *BorrowingHandler) Update(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
@@ -97,7 +97,7 @@ func (h *BorrowingHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	var req dto.UpdateBorrowingRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -108,17 +108,17 @@ func (h *BorrowingHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	borrowing, err := h.borrowingService.Update(r.Context(), id, claims.UserID, claims.Role, req)
 	if err != nil {
-		handleServiceError(w, err, "failed to update borrowing")
+		handleServiceError(w, err, "gagal memperbarui peminjaman")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "borrowing updated successfully", borrowing)
+	response.Success(w, http.StatusOK, "peminjaman berhasil diperbarui", borrowing)
 }
 
 func (h *BorrowingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
@@ -129,9 +129,9 @@ func (h *BorrowingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.borrowingService.Delete(r.Context(), id, claims.UserID, claims.Role); err != nil {
-		handleServiceError(w, err, "failed to delete borrowing")
+		handleServiceError(w, err, "gagal menghapus peminjaman")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "borrowing deleted successfully", nil)
+	response.Success(w, http.StatusOK, "peminjaman berhasil dihapus", nil)
 }

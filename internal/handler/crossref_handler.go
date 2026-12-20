@@ -30,11 +30,11 @@ func (h *CrossrefHandler) Search(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.crossrefService.SearchWorks(r.Context(), query, workType, limit, page)
 	if err != nil {
-		handleServiceError(w, err, "failed to search works in Crossref")
+		handleServiceError(w, err, "gagal mencari karya di Crossref")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "works retrieved from Crossref", result)
+	response.Success(w, http.StatusOK, "daftar karya dari Crossref berhasil diambil", result)
 }
 
 func (h *CrossrefHandler) GetByDOI(w http.ResponseWriter, r *http.Request) {
@@ -42,11 +42,11 @@ func (h *CrossrefHandler) GetByDOI(w http.ResponseWriter, r *http.Request) {
 
 	detail, err := h.crossrefService.GetWorkByDOI(r.Context(), doi)
 	if err != nil {
-		handleServiceError(w, err, "failed to fetch work from Crossref")
+		handleServiceError(w, err, "gagal mengambil detail karya dari Crossref")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "work detail retrieved from Crossref", detail)
+	response.Success(w, http.StatusOK, "detail karya dari Crossref berhasil diambil", detail)
 }
 
 func (h *CrossrefHandler) ImportByDOI(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +55,7 @@ func (h *CrossrefHandler) ImportByDOI(w http.ResponseWriter, r *http.Request) {
 	var req dto.ImportBookRequest
 	if r.Body != nil && r.ContentLength != 0 {
 		if err := response.DecodeJSON(r, &req); err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid request payload")
+			response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 			return
 		}
 		if fieldErrs := req.Validate(); len(fieldErrs) > 0 {
@@ -66,11 +66,11 @@ func (h *CrossrefHandler) ImportByDOI(w http.ResponseWriter, r *http.Request) {
 
 	book, err := h.crossrefService.ImportWorkByDOI(r.Context(), doi, req.Stock)
 	if err != nil {
-		handleServiceError(w, err, "failed to import work from Crossref")
+		handleServiceError(w, err, "gagal mengimpor karya dari Crossref")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "work imported from Crossref successfully", book)
+	response.Success(w, http.StatusCreated, "karya berhasil diimpor dari Crossref", book)
 }
 
 func extractDOIParam(r *http.Request) string {

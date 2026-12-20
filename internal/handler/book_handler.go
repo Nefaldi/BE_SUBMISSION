@@ -27,7 +27,7 @@ func (h *BookHandler) List(w http.ResponseWriter, r *http.Request) {
 	if rawAuthor := q.Get("penulis_id"); rawAuthor != "" {
 		parsed, err := strconv.ParseUint(rawAuthor, 10, 64)
 		if err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid penulis_id query parameter")
+			response.Error(w, http.StatusBadRequest, "parameter query penulis_id tidak valid")
 			return
 		}
 		filter.AuthorID = uint(parsed)
@@ -36,7 +36,7 @@ func (h *BookHandler) List(w http.ResponseWriter, r *http.Request) {
 	if rawCategory := q.Get("kategori_id"); rawCategory != "" {
 		parsed, err := strconv.ParseUint(rawCategory, 10, 64)
 		if err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid kategori_id query parameter")
+			response.Error(w, http.StatusBadRequest, "parameter query kategori_id tidak valid")
 			return
 		}
 		filter.CategoryID = uint(parsed)
@@ -44,11 +44,11 @@ func (h *BookHandler) List(w http.ResponseWriter, r *http.Request) {
 
 	books, err := h.bookService.List(r.Context(), filter)
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve books")
+		handleServiceError(w, err, "gagal mengambil daftar buku")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "books retrieved", books)
+	response.Success(w, http.StatusOK, "daftar buku berhasil diambil", books)
 }
 
 func (h *BookHandler) GetByID(w http.ResponseWriter, r *http.Request) {
@@ -60,17 +60,17 @@ func (h *BookHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	book, err := h.bookService.GetByID(r.Context(), id)
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve book")
+		handleServiceError(w, err, "gagal mengambil detail buku")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "book retrieved", book)
+	response.Success(w, http.StatusOK, "detail buku berhasil diambil", book)
 }
 
 func (h *BookHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req dto.BookRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -81,11 +81,11 @@ func (h *BookHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	book, err := h.bookService.Create(r.Context(), req)
 	if err != nil {
-		handleServiceError(w, err, "failed to create book")
+		handleServiceError(w, err, "gagal menambahkan buku")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "book created successfully", book)
+	response.Success(w, http.StatusCreated, "buku berhasil ditambahkan", book)
 }
 
 func (h *BookHandler) Update(w http.ResponseWriter, r *http.Request) {
@@ -97,7 +97,7 @@ func (h *BookHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	var req dto.BookRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -108,11 +108,11 @@ func (h *BookHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	book, err := h.bookService.Update(r.Context(), id, req)
 	if err != nil {
-		handleServiceError(w, err, "failed to update book")
+		handleServiceError(w, err, "gagal memperbarui buku")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "book updated successfully", book)
+	response.Success(w, http.StatusOK, "buku berhasil diperbarui", book)
 }
 
 func (h *BookHandler) Delete(w http.ResponseWriter, r *http.Request) {
@@ -123,9 +123,9 @@ func (h *BookHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.bookService.Delete(r.Context(), id); err != nil {
-		handleServiceError(w, err, "failed to delete book")
+		handleServiceError(w, err, "gagal menghapus buku")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "book deleted successfully", nil)
+	response.Success(w, http.StatusOK, "buku berhasil dihapus", nil)
 }

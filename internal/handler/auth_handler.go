@@ -20,7 +20,7 @@ func NewAuthHandler(authService service.AuthService) *AuthHandler {
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	var req dto.RegisterRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -31,17 +31,17 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.authService.Register(r.Context(), req)
 	if err != nil {
-		handleServiceError(w, err, "failed to register user")
+		handleServiceError(w, err, "gagal mendaftarkan pengguna")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "user registered successfully", result)
+	response.Success(w, http.StatusCreated, "registrasi berhasil", result)
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	var req dto.LoginRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -52,25 +52,25 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.authService.Login(r.Context(), req)
 	if err != nil {
-		handleServiceError(w, err, "failed to login")
+		handleServiceError(w, err, "gagal melakukan login")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "login successful", result)
+	response.Success(w, http.StatusOK, "login berhasil", result)
 }
 
 func (h *AuthHandler) Me(w http.ResponseWriter, r *http.Request) {
 	claims, ok := middleware.UserFromContext(r.Context())
 	if !ok {
-		response.Error(w, http.StatusUnauthorized, "unauthorized")
+		response.Error(w, http.StatusUnauthorized, "tidak terautentikasi")
 		return
 	}
 
 	user, err := h.authService.GetProfile(r.Context(), claims.UserID)
 	if err != nil {
-		handleServiceError(w, err, "failed to fetch profile")
+		handleServiceError(w, err, "gagal mengambil profil pengguna")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "profile retrieved", user)
+	response.Success(w, http.StatusOK, "profil pengguna berhasil diambil", user)
 }

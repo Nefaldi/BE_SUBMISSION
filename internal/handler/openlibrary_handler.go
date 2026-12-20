@@ -26,11 +26,11 @@ func (h *OpenLibraryHandler) Search(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.openLibraryService.SearchBooks(r.Context(), query, limit, page)
 	if err != nil {
-		handleServiceError(w, err, "failed to search books in Open Library")
+		handleServiceError(w, err, "gagal mencari buku di Open Library")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "books retrieved from Open Library", result)
+	response.Success(w, http.StatusOK, "daftar buku dari Open Library berhasil diambil", result)
 }
 
 func (h *OpenLibraryHandler) GetByISBN(w http.ResponseWriter, r *http.Request) {
@@ -38,11 +38,11 @@ func (h *OpenLibraryHandler) GetByISBN(w http.ResponseWriter, r *http.Request) {
 
 	detail, err := h.openLibraryService.GetBookByISBN(r.Context(), isbn)
 	if err != nil {
-		handleServiceError(w, err, "failed to fetch book from Open Library")
+		handleServiceError(w, err, "gagal mengambil detail buku dari Open Library")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "book detail retrieved from Open Library", detail)
+	response.Success(w, http.StatusOK, "detail buku dari Open Library berhasil diambil", detail)
 }
 
 func (h *OpenLibraryHandler) ImportByISBN(w http.ResponseWriter, r *http.Request) {
@@ -51,7 +51,7 @@ func (h *OpenLibraryHandler) ImportByISBN(w http.ResponseWriter, r *http.Request
 	var req dto.ImportBookRequest
 	if r.Body != nil && r.ContentLength != 0 {
 		if err := response.DecodeJSON(r, &req); err != nil {
-			response.Error(w, http.StatusBadRequest, "invalid request payload")
+			response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 			return
 		}
 		if fieldErrs := req.Validate(); len(fieldErrs) > 0 {
@@ -62,9 +62,9 @@ func (h *OpenLibraryHandler) ImportByISBN(w http.ResponseWriter, r *http.Request
 
 	book, err := h.openLibraryService.ImportBookByISBN(r.Context(), isbn, req.Stock)
 	if err != nil {
-		handleServiceError(w, err, "failed to import book from Open Library")
+		handleServiceError(w, err, "gagal mengimpor buku dari Open Library")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "book imported from Open Library successfully", book)
+	response.Success(w, http.StatusCreated, "buku berhasil diimpor dari Open Library", book)
 }

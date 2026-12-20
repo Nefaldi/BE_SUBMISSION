@@ -19,11 +19,11 @@ func NewCategoryHandler(categoryService service.CategoryService) *CategoryHandle
 func (h *CategoryHandler) List(w http.ResponseWriter, r *http.Request) {
 	categories, err := h.categoryService.List(r.Context())
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve categories")
+		handleServiceError(w, err, "gagal mengambil daftar kategori")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "categories retrieved", categories)
+	response.Success(w, http.StatusOK, "daftar kategori berhasil diambil", categories)
 }
 
 func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) {
@@ -35,17 +35,17 @@ func (h *CategoryHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	category, err := h.categoryService.GetByID(r.Context(), id)
 	if err != nil {
-		handleServiceError(w, err, "failed to retrieve category")
+		handleServiceError(w, err, "gagal mengambil detail kategori")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "category retrieved", category)
+	response.Success(w, http.StatusOK, "detail kategori berhasil diambil", category)
 }
 
 func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var req dto.CategoryRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -56,11 +56,11 @@ func (h *CategoryHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	category, err := h.categoryService.Create(r.Context(), req)
 	if err != nil {
-		handleServiceError(w, err, "failed to create category")
+		handleServiceError(w, err, "gagal membuat kategori")
 		return
 	}
 
-	response.Success(w, http.StatusCreated, "category created successfully", category)
+	response.Success(w, http.StatusCreated, "kategori berhasil ditambahkan", category)
 }
 
 func (h *CategoryHandler) Update(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +72,7 @@ func (h *CategoryHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	var req dto.CategoryRequest
 	if err := response.DecodeJSON(r, &req); err != nil {
-		response.Error(w, http.StatusBadRequest, "invalid request payload")
+		response.Error(w, http.StatusBadRequest, "payload permintaan tidak valid")
 		return
 	}
 
@@ -83,11 +83,11 @@ func (h *CategoryHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 	category, err := h.categoryService.Update(r.Context(), id, req)
 	if err != nil {
-		handleServiceError(w, err, "failed to update category")
+		handleServiceError(w, err, "gagal memperbarui kategori")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "category updated successfully", category)
+	response.Success(w, http.StatusOK, "kategori berhasil diperbarui", category)
 }
 
 func (h *CategoryHandler) Delete(w http.ResponseWriter, r *http.Request) {
@@ -98,9 +98,9 @@ func (h *CategoryHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.categoryService.Delete(r.Context(), id); err != nil {
-		handleServiceError(w, err, "failed to delete category")
+		handleServiceError(w, err, "gagal menghapus kategori")
 		return
 	}
 
-	response.Success(w, http.StatusOK, "category deleted successfully", nil)
+	response.Success(w, http.StatusOK, "kategori berhasil dihapus", nil)
 }
